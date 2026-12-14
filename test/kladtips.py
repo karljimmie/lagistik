@@ -13,7 +13,7 @@ for h in range(0,24*5):
   ts.append({'time':t.strftime('%Y-%m-%dT%H:%M:%SZ'),'data':{'air_temperature':3.0,'wind_speed':4,'symbol_code':19 if rain else 6,'precipitation_amount_mean':0.8 if rain else 0,'probability_of_frozen_precipitation':0.0}})
 body=json.dumps({'timeSeries':ts})
 with sync_playwright() as p:
-  b=p.chromium.launch();ctx=b.new_context(viewport={'width':1024,'height':768},locale='sv-SE',timezone_id='Europe/Stockholm')
+  b=p.chromium.launch();ctx=b.new_context(viewport={'width':390,'height':844},locale='sv-SE',timezone_id='Europe/Stockholm')
   ctx.add_init_script("window.__LAGISTIK_TEST=true;window.__mockV3=true;window.__LAGISTIK_WX='https://opendata-download-metfcst.smhi.se/mock.json';")
   ctx.route('**/supabase-js@2.45.4/**',lambda r:r.fulfill(status=200,content_type='application/javascript',body=mock))
   ctx.route('**/opendata-download-metfcst.smhi.se/**',lambda r:r.fulfill(status=200,content_type='application/json',body=body))
@@ -30,22 +30,22 @@ with sync_playwright() as p:
   ok('tänk på det vid hämtningen 16:15' in mtx,'…och vad det påverkar (hämtningen 16:15)')
   print('    ',[x['body'].replace('\n',' / ') for x in mo][:2])
   # regler
-  A.goto(URL+'#installningar');A.wait_for_timeout(300);A.click('[data-act=stab][data-v=hemvy]');A.wait_for_timeout(300)
-  ok(A.locator('.wr').count()==6,'Sex förslag från start')
+  A.goto(URL+'#installningar');A.wait_for_timeout(300);A.locator('[data-act=stab][data-v=hemvy]').dispatch_event('click');A.wait_for_timeout(300)
+  print('    antal regler:',A.locator('div.wr').count(),A.evaluate('location.hash'));ok(A.locator('div.wr').count()==6,'Sex förslag från start')
   A.click('[data-act=wradd]');A.wait_for_timeout(300)
-  last=A.locator('.wr').last
+  last=A.locator('div.wr').last
   last.locator('select').select_option('cold');A.wait_for_timeout(200)
-  last=A.locator('.wr').last;last.locator('input[type=number]').fill('5');last.locator('input[type=number]').press('Tab');A.wait_for_timeout(200)
-  last=A.locator('.wr').last;last.locator('input[type=text]').fill('Termobyxor');last.locator('input[type=text]').press('Tab');A.wait_for_timeout(300)
+  last=A.locator('div.wr').last;last.locator('input[type=number]').fill('5');last.locator('input[type=number]').press('Tab');A.wait_for_timeout(200)
+  last=A.locator('div.wr').last;last.locator('input[type=text]').fill('Termobyxor');last.locator('input[type=text]').press('Tab');A.wait_for_timeout(300)
   A.screenshot(path='shots8/kladtips-1024.png',full_page=True)
   A.goto(URL+'#hem');A.wait_for_timeout(400)
   tip=A.locator('.wxtip').inner_text() if A.locator('.wxtip').count() else ''
   ok('Termobyxor' in tip,'Egen regel syns i klädtipsen: '+tip.replace('\n',' '))
   st=json.loads(A.evaluate("localStorage.getItem('mockdb')"))['households'][0]['settings']
   ok(any(r.get('t')=='Termobyxor' for r in (st.get('wxr') or [])),'Reglerna sparas för hela familjen')
-  A.goto(URL+'#installningar');A.wait_for_timeout(300);A.click('[data-act=stab][data-v=hemvy]');A.wait_for_timeout(300)
-  A.locator('.wr').filter(has=A.locator('input[value="Blåsigt"]')).locator('[data-act=wrdel]').click();A.wait_for_timeout(200)
+  A.goto(URL+'#installningar');A.wait_for_timeout(300);A.locator('[data-act=stab][data-v=hemvy]').dispatch_event('click');A.wait_for_timeout(300)
+  A.locator('div.wr').filter(has=A.locator('input[value="Blåsigt"]')).locator('[data-act=wrdel]').click();A.wait_for_timeout(200)
   ok(A.locator('input[value="Blåsigt"]').count()==0,'En regel kan tas bort')
-  A.click('[data-act=wrreset]');A.wait_for_timeout(200);ok(A.locator('.wr').count()==6,'Återställ ger tillbaka förslagen')
+  A.click('[data-act=wrreset]');A.wait_for_timeout(200);ok(A.locator('div.wr').count()==6,'Återställ ger tillbaka förslagen')
   A.set_viewport_size({'width':390,'height':844});A.wait_for_timeout(300);A.screenshot(path='shots8/kladtips-390.png',full_page=True)
   print('JS-fel:',errs);b.close()

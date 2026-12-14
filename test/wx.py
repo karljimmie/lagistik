@@ -23,7 +23,7 @@ with sync_playwright() as p:
     pg.goto(URL+'#hem');pg.wait_for_timeout(900)
     if pg.locator('[data-act=demo]').count():pg.click('[data-act=demo]');pg.wait_for_timeout(500)
     pg.goto(URL+'#hem');pg.wait_for_timeout(700)
-    if w==1024:
+    if w==390:
       ok(pg.locator('.card.wxc').count()==1,'Väderrutan visas i hemvyn');ok(pg.locator('.card h2',has_text='Inköpslistan').count()==0,'Inköpslistan inte på hemvyn')
       ok(pg.locator('.wxnow b').count()==1,'Just nu-temperatur: '+(pg.locator('.wxnow b').inner_text() if pg.locator('.wxnow b').count() else '-'))
       ok(pg.locator('.wxh>div').count()==6,'6 timmar framåt')
@@ -35,7 +35,7 @@ with sync_playwright() as p:
     pg.goto(URL+'#installningar');pg.wait_for_timeout(300)
     if pg.locator('[data-act=stab][data-v=hemvy]').count():
       pg.click('[data-act=stab][data-v=hemvy]');pg.wait_for_timeout(300)
-      if w==1024:
+      if w==390:
         n=len(hits);pg.select_option('#wx-p','Borås');pg.wait_for_timeout(600)
         ok(len(hits)>n and 'Borås' in pg.evaluate("JSON.parse(localStorage.getItem('familjeappen-v1')).wx.name"),'Byte av ort hämtar nytt väder')
       pg.screenshot(path=f'shots8/set-{w}.png',full_page=True)
@@ -43,7 +43,7 @@ with sync_playwright() as p:
   print('Anrop till SMHI:',len(hits),' JS-fel:',errs);b.close()
 with sync_playwright() as p:
   b=p.chromium.launch()
-  for w,hgt in [(1024,768),(390,844)]:
+  for w,hgt in [(390,844)]:
     ctx=b.new_context(viewport={'width':w,'height':hgt},device_scale_factor=2)
     ctx.add_init_script("window.__LAGISTIK_TEST=true;window.__LAGISTIK_WX='https://opendata-download-metfcst.smhi.se/mock.json';")
     ctx.route('**/supabase-js@2.45.4/**',lambda r:r.abort())

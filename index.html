@@ -110,6 +110,8 @@ main{padding:14px 14px 0}
 .when{min-width:0}
 </style>
 <header class="top">
+<button class="menub" data-act="menu" aria-label="Öppna menyn"></button>
+<div class="dtitle" id="dtitle"></div>
 <div class="clock" id="clock">--:--</div>
 <div class="when"><div class="d" id="today">&nbsp;</div><div class="w" id="week">&nbsp;</div></div>
 <div class="wx" id="hwx" style="display:none"></div>
@@ -117,9 +119,11 @@ main{padding:14px 14px 0}
 <div class="avs fam" id="famRow"></div>
 <button class="btn g" id="cloudBtn" data-act="cloudbtn" style="display:none"></button>
 <button class="btn g" data-act="night" aria-label="Nattläge"><svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 119.5 4a6.5 6.5 0 0010.5 10.5z"/></svg><span>Natt</span></button>
+<button class="btn g dedb" id="dedb" data-act="dedit">Redigera</button>
 <button class="btn p" data-act="add"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Ny händelse</span></button>
 </div>
 </header>
+<div class="rscrim" data-act="menu"></div>
 
 <style>
 .home{display:grid;grid-template-columns:var(--cols);gap:16px;align-items:start}
@@ -313,12 +317,89 @@ body:has(.shopbar) #toast{bottom:calc(240px + env(safe-area-inset-bottom))}
 @media (min-width:701px){body:has(.shopbar) #toast{bottom:24px}}
 @media (max-width:700px){.shopwrap>.shopbar{order:1;position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));z-index:5;box-shadow:0 -6px 20px rgba(0,0,0,.06)}.shopcard{margin-bottom:0}}
 
-.stackc>.card{container-type:inline-size}
+.stackc>.card,.dtile>.card{container-type:inline-size}
 @container (max-width:300px){
   .dbtn{grid-template-columns:auto minmax(0,1fr);row-gap:0}.dbtn>.av{grid-row:1/3}.dbtn .t{grid-column:2;justify-self:start;font-size:15px;margin-top:-2px}
   .row{grid-template-columns:minmax(0,1fr) auto;row-gap:2px}.row>:first-child{grid-column:1;font-size:15px}.row>:nth-child(2){grid-column:1}.row>:nth-child(3){grid-column:2;grid-row:1/3}
   .jh .avs{display:none}
 }
+/* Gömd meny på iPad och dator */
+.menub,.dtitle,.dedb{display:none}
+.rscrim{display:none}
+@media (min-width:701px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .rail{position:fixed;top:0;bottom:0;left:0;z-index:45;width:104px;transform:translateX(-104%);transition:transform .28s cubic-bezier(.2,.8,.2,1);padding-top:calc(18px + env(safe-area-inset-top))}
+  body.mopenrail .rail{transform:none;box-shadow:10px 0 34px rgba(0,0,0,.14)}
+  body.mopenrail .rscrim{display:block;position:fixed;inset:0;z-index:44;background:rgba(43,35,28,.28)}
+  .menub{display:flex;align-items:center;justify-content:center;flex:none;width:48px;height:48px;border-radius:15px;border:1px solid var(--line);background:var(--card);color:var(--acc);padding:0}
+  body.railpin .app{grid-template-columns:92px minmax(0,1fr)}
+  body.railpin .rail{position:static;transform:none;transition:none;width:auto;box-shadow:none;padding-top:18px}
+  body.railpin .menub,body.railpin .rscrim{display:none}
+  /* Dashboard-läge: klockan finns i en ruta */
+  body.dash .clock,body.dash .when,body.dash #hwx,body.dash .tright .fam{display:none}
+  body.dash .dtitle{display:block;font-size:20px;font-weight:600;color:var(--mut);min-width:0}
+  body.dash .dtitle input{font:inherit;font-size:19px;font-weight:600;color:var(--ink);border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:42px;padding:0 12px;width:240px;max-width:40vw}
+  body.dash .dedb{display:inline-flex}
+  body.dash .top{margin-bottom:12px}
+}
+/* Dashboards */
+.dwrap{display:flex;flex-direction:column;height:100%;min-height:0}
+.dpages{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.dpages::-webkit-scrollbar{display:none}
+.dpage{flex:0 0 100%;width:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;scrollbar-width:none;padding:2px 2px 6px}
+.dpage::-webkit-scrollbar{display:none}
+.dgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:var(--rowh,180px);grid-auto-flow:row dense;gap:16px}
+.dtile{position:relative;min-width:0;min-height:0;display:flex}
+.dtile>.card{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;margin:0}
+.dtile .card .scrl{overflow:auto;flex:1;min-height:0;margin-right:-8px;padding-right:8px}
+.w1{grid-column:span 1}.w2{grid-column:span 2}.w3{grid-column:span 3}.w4{grid-column:span 4}.h1{grid-row:span 1}.h2{grid-row:span 2}.h3{grid-row:span 3}
+@media (max-width:1000px){.dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.w3,.w4{grid-column:span 2}}
+.ddots{display:flex;justify-content:center;align-items:center;gap:8px;padding:10px 0 2px;min-height:30px}
+.ddots button[data-i]{width:9px;height:9px;border-radius:50%;border:0;padding:0;background:var(--line)}
+.ddots button.on{background:var(--acc);width:24px;border-radius:5px}
+.dnew{border:0;background:none;color:var(--mut);font-size:14px;font-weight:600;padding:4px 8px;margin-left:6px}
+.dedit .dtile{animation:dwig .34s ease-in-out infinite alternate;touch-action:none;cursor:grab}
+.dedit .dtile:nth-child(2n){animation-delay:-.17s}
+.dedit .dtile>.card{pointer-events:none}
+@keyframes dwig{from{transform:rotate(-.5deg)}to{transform:rotate(.5deg)}}
+@media (prefers-reduced-motion:reduce){.dedit .dtile{animation:none;outline:2px dashed var(--line);outline-offset:2px}}
+.dtool{position:absolute;top:8px;right:8px;z-index:3;display:flex;gap:6px}
+.dtool button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.dtool button.x{background:var(--warn);border-color:var(--warn);color:#fff}
+.dtile.drag{opacity:.35}.dtile.dtarget>.card{box-shadow:0 0 0 3px var(--acc)}
+.dghost{position:fixed;z-index:80;pointer-events:none;display:flex;border-radius:20px;box-shadow:0 18px 40px rgba(0,0,0,.2);transform:scale(1.03);opacity:.95}
+.dghost>.card{flex:1;overflow:hidden;margin:0}.dghost .dtool{display:none}
+.dadd{border:2px dashed var(--line);border-radius:20px;background:none;color:var(--mut);font-weight:600;font-size:16px;align-items:center;justify-content:center;animation:none!important;cursor:pointer}
+.dlib{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-bottom:12px}
+.dlib button{border:1px solid var(--line);background:var(--soft);border-radius:14px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:2px;color:var(--ink);cursor:pointer}
+/* Rutornas innehåll */
+.dclk{justify-content:center}
+.dclock{font-size:clamp(52px,7.4vw,96px);font-weight:700;letter-spacing:-.045em;line-height:.95;font-variant-numeric:tabular-nums}
+.dd{font-size:21px;font-weight:600;margin-top:8px}
+.dclk .holday{margin:10px 0 0}
+.dwxn{display:flex;align-items:center;gap:14px}.dwxn>b{font-size:50px;font-weight:700;letter-spacing:-.03em;line-height:1}.dwxt{font-size:18px;font-weight:600}
+.chips2{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.chips2 span{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:3px 11px;font-size:14px}
+.dlink{text-align:left;color:var(--ink);cursor:pointer;font:inherit}
+.dlink h2{margin-bottom:6px}
+.dbig{font-size:23px;font-weight:700;line-height:1.2;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
+.dclip{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin-top:6px}
+.d7s{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;flex:1;min-height:0}
+.d7{background:var(--soft);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0;overflow:hidden}
+.d7.today{box-shadow:inset 0 0 0 2px var(--acc)}
+.d7h{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;font-size:13px;color:var(--mut)}.d7h b{font-size:21px;color:var(--ink);font-weight:600}
+.d7.today .d7h b{color:var(--acc)}.d7.red .d7h b{color:var(--warn)}.d7h .hol{flex-basis:100%;margin-top:0}
+.d7b{display:flex;flex-direction:column;gap:6px;overflow:auto;min-height:0;scrollbar-width:none}.d7b::-webkit-scrollbar{display:none}
+.d7b .chip{width:100%;font-size:13px;padding:4px 7px;flex-wrap:wrap;row-gap:3px}.d7b .chip .dots{flex-basis:100%;margin-left:0}
+.d7b .wl{background:var(--card)}
+.m7s{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;flex:1;min-height:0}
+.m7{border:0;border-radius:14px;background:var(--soft);padding:8px 10px;font-size:14px;line-height:1.25;text-align:left;color:var(--ink);overflow:hidden;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;cursor:pointer;font-family:inherit}
+.m7 small{display:block;color:var(--mut);font-size:12px;font-weight:600;margin-bottom:2px}.m7.today{box-shadow:inset 0 0 0 2px var(--acc)}
+@media (max-width:1000px){.d7s{grid-template-columns:repeat(4,minmax(0,1fr));overflow:auto}.m7s{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kidt{align-items:center;justify-content:center;text-align:center;gap:10px}
+.kidt .av{box-shadow:0 0 0 5px var(--card),0 0 0 7px var(--line)}
+.kn{font-size:30px;font-weight:700;letter-spacing:-.01em}
+.kev{display:flex;flex-direction:column;gap:4px;font-size:15px}.kev b{font-variant-numeric:tabular-nums}
+.kr{background:var(--soft);border-radius:999px;padding:5px 14px;font-weight:600;color:var(--acc);font-size:14px}
 #upd{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translate(-50%,-160%);z-index:70;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.12);border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;font-size:15px;transition:transform .3s;max-width:calc(100vw - 24px)}
 #upd.on{transform:translate(-50%,0)}
 #upd span{flex:1;min-width:0;line-height:1.3}#upd .btn{flex:none;white-space:nowrap}
@@ -592,7 +673,7 @@ function lhMini(id,lab){const m=mem(id);if(id==='-')return '';return '<span clas
 function chip(e,s){if(typeof s!=='string')s='';const t=tint(e);const w=who(e);let lh='';if(s){const j=jobs(s).filter(x=>x.key==='ev-'+e.id)[0];if(j&&!j.off)lh='<span class="lhr">'+lhMini(j.l,'L')+lhMini(j.h,'H')+'</span>';}
   return '<button class="chip" data-act="ev" data-id="'+e.id+'" style="background:'+t[0]+';border-color:'+t[1]+'">'+(e.time?'<b>'+e.time+'</b>':'')+'<span class="tt">'+esc(e.title)+'</span><span class="dots">'+w.map(m=>'<i style="background:'+grad(m.color)+'"></i>').join('')+'</span>'+lh+'</button>';}
 
-function header(){const n=new Date();wxHead();$('#clock').textContent=pad(n.getHours())+':'+pad(n.getMinutes());
+function header(){const n=new Date();wxHead();document.querySelectorAll('[data-clk]').forEach(x=>{x.textContent=pad(n.getHours())+':'+pad(n.getMinutes());});$('#clock').textContent=pad(n.getHours())+':'+pad(n.getMinutes());
   $('#today').textContent=DL[wd(n)]+' '+n.getDate()+' '+MO[n.getMonth()]+(hol(ds(n))?' · '+hol(ds(n)).n:'');$('#week').textContent='Vecka '+isoWk(n);
   $('#famRow').innerHTML=fam().map(m=>av(m,36)).join('');
   $('#nclock').textContent=pad(n.getHours())+':'+pad(n.getMinutes());$('#ndate').textContent=DL[wd(n)]+' '+n.getDate()+' '+MO[n.getMonth()];
@@ -807,7 +888,7 @@ function avisCard(card){const intro=C.state==='helper'?'Påminnelse innan du ska
 
 
 // ---------- Automatisk uppdatering ----------
-const APPV='8.1';
+const APPV='9.0';
 const U={last:Date.now(),seen:null,t:0};
 ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{U.last=Date.now();},{passive:true}));
 function updIdle(){const a=document.activeElement;return Date.now()-U.last>60000&&!($('#modal')&&$('#modal').classList.contains('on'))&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName));}
@@ -981,9 +1062,16 @@ function wakeOff(){try{if(WL.lock)WL.lock.release();}catch(e){}WL.lock=null;}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ui.shopMode&&(location.hash||'').slice(1)==='inkop')wakeOn();});
 window.addEventListener('hashchange',()=>{if((location.hash||'').slice(1)!=='inkop'&&ui.shopMode){ui.shopMode=false;wakeOff();}});
 if(S.cats&&S.cats.indexOf('Snacks och godis')<0&&!S.snackMig){S.snackMig=1;const fi=S.cats.indexOf('Fryst');S.cats.splice(fi<0?Math.max(0,S.cats.length-1):fi,0,'Snacks och godis');}
-const V={};
-V.hem=()=>{const n=new Date();const today=ds(n);const m=monday(n);
-  const T={};
+// ---------- Dashboards på iPad och dator ----------
+const isWide=()=>!!(window.matchMedia&&matchMedia('(min-width:701px)').matches);
+const DT={klocka:['Klocka och datum',2,1],vaderkort:['Väder',2,1],drop:['Lämna och hämta',2,2],idag:['Idag',1,2],ikvall:['Mat ikväll',1,1],inkopkort:['Inköpslistan, kort',1,1],
+  vecka7:['Veckan',4,2],matvecka:['Veckans mat',4,1],veckan:['Veckan som lista',1,3],inkop:['Inköpslistan',1,3],vader:['Väder i detalj',1,2],hjalp:['Hjälpuppdrag',1,2]};
+const DSIZES=[[1,1],[2,1],[2,2],[1,2],[1,3],[2,3],[3,1],[3,2],[4,1],[4,2],[4,3]];
+function dashDefault(){const kids=S.members.filter(m=>m.kid).slice(0,4);const kw=kids.length>2?1:2;
+  return [{id:uid(),n:'Idag',t:[['klocka',2,1],['vaderkort',2,1],['drop',2,2],['idag',1,2],['ikvall',1,1],['inkopkort',1,1]]},
+    {id:uid(),n:'Veckan',t:[['vecka7',4,2],['matvecka',4,1]]},
+    {id:uid(),n:'Barnen',t:kids.map(k=>['barn:'+k.id,kw,2]).concat([['klocka',2,1],['ikvall',2,1]])}];}
+function homeT(){const n=new Date();const today=ds(n);const m=monday(n);const T={};
   T.drop=()=>dropCard();
   T.idag=()=>'<div class="card"><h2>Idag<span class="n">'+evs(today).length+' saker</span></h2>'+(hol(today)?'<div class="holday'+holRed(today)+'">'+esc(hol(today).n)+'</div>':'')+'<div class="scrl">'+agenda(today)+'</div><div class="note">'+(C.on?'Synkat med familjen.':'Exempel: händelserna är påhittade.')+' Version '+APPV+'</div></div>';
   T.veckan=()=>{const days=[];for(let i=0;i<7;i++){const d=addD(m,i);const s=ds(d);const e=evs(s);
@@ -993,9 +1081,66 @@ V.hem=()=>{const n=new Date();const today=ds(n);const m=monday(n);
   T.mat=()=>{let r='';for(let i=0;i<7;i++){const s=ds(addD(m,i));r+='<div class="mline'+(s===today?' today':'')+'"><span>'+DS[i]+'</span>'+esc(S.meals[s]||'–')+'</div>';}return '<div class="card"><h2>Veckans mat</h2><div class="scrl">'+r+'</div></div>';};
   T.vader=()=>wxCard();
   T.hjalp=()=>H.helping.length?helperTile():'';
+  return T;}
+function wxSmall(){const P0=wxPts();const nm=esc(S.wx.name||'');if(!P0)return '<div class="card"><h2>Väder<span class="n">'+nm+'</span></h2><div class="empty">'+(WX.err?'Vädret kunde inte hämtas just nu.':'Hämtar väder …')+'</div></div>';
+  const now=wxNow();const today=ds(new Date());const t=wxTips(new Date().getHours()>=17?ds(addD(new Date(),1)):today);
+  const rp=P0.filter(p=>{const d=new Date(p.t);return ds(d)===today&&p.t>Date.now()-3600000&&d.getHours()<=20&&(p.pr||0)>=0.2;})[0];const tm=wxDay(ds(addD(new Date(),1)));
+  return '<div class="card dwx"><h2>Väder<span class="n">'+nm+'</span></h2><div class="dwxn">'+(now?wxIcon(now.sym,58,now.t)+'<b>'+Math.round(now.temp)+'°</b>':'')+'<div><div class="dwxt">'+(rp?(wxFr(rp)>=0.5&&rp.temp<=1?'Snö':'Regn')+' från kl '+pad(new Date(rp.t).getHours()):esc(now?WXT[now.sym]||'':''))+'</div><div class="small">'+(now?'Vind '+Math.round(now.wind||0)+' m/s':'')+(tm?' · i morgon '+tm.max+'°':'')+'</div></div></div>'+(t.length?'<div class="chips2">'+t.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':'')+'</div>';}
+function tileBody(type){const T=homeT();const n=new Date();const today=ds(n);const m=monday(n);
+  if(type.indexOf('barn:')===0){const k=mem(type.slice(5));if(!k)return '<div class="card"><div class="empty">Barnet finns inte längre. Ta bort rutan.</div></div>';
+    const e=evs(today).filter(x=>x.who.indexOf(k.id)>-1);
+    return '<div class="card kidt">'+av(k,104)+'<div class="kn">'+esc(k.name)+'</div>'+(e.length?'<div class="kev">'+e.slice(0,3).map(x=>'<span><b>'+(x.time||'Heldag')+'</b> '+esc(x.title)+'</span>').join('')+'</div>':'<div class="small">Inget särskilt idag</div>')+'<div class="kr">Rutiner kommer snart</div></div>';}
+  switch(type){
+  case 'klocka':{const h=hol(today);return '<div class="card dclk"><div class="dclock" data-clk>'+pad(n.getHours())+':'+pad(n.getMinutes())+'</div><div class="dd">'+DL[wd(n)]+' '+n.getDate()+' '+MO[n.getMonth()]+'</div><div class="small">Vecka '+isoWk(n)+'</div>'+(h?'<div class="holday'+holRed(today)+'">'+esc(h.n)+'</div>':'')+'</div>';}
+  case 'vaderkort':return wxSmall();
+  case 'ikvall':{const tm=ds(addD(n,1));return '<button class="card dlink" data-act="go" data-v="mat"><h2>Ikväll</h2><div class="dbig">'+esc(S.meals[today]||'Ingen mat planerad')+'</div>'+(S.meals[tm]?'<div class="small" style="margin-top:auto">I morgon: '+esc(S.meals[tm])+'</div>':'')+'</button>';}
+  case 'inkopkort':{const o=S.shop.filter(x=>!x.done);return '<button class="card dlink" data-act="go" data-v="inkop"><h2>Inköpslistan</h2><div class="dbig">'+(o.length?o.length+(o.length===1?' vara':' varor'):'Tom lista')+'</div><div class="small dclip">'+esc(o.slice(0,4).map(x=>x.name).join(', '))+(o.length>4?' …':'')+'</div></button>';}
+  case 'vecka7':{let h='';for(let i=0;i<7;i++){const d=addD(m,i);const s=ds(d);
+      h+='<div class="d7'+(s===today?' today':'')+holRed(s)+'"><div class="d7h"><span>'+DS[i]+'</span><b>'+d.getDate()+'</b>'+holTag(s)+'</div><div class="d7b">'+
+        jobs(s).filter(j=>j.key.indexOf('ev-')!==0).map(j=>'<button class="wl" data-act="job" data-key="'+esc(j.key)+'" data-date="'+s+'"><span class="wln">'+esc(j.name)+'</span>'+(j.off?'<span class="small">'+(j.shut?'Stängt':'Ingen')+'</span>':'<span class="lhr">'+lhMini(j.l,'L')+lhMini(j.h,'H')+'</span>')+'</button>').join('')+
+        evs(s).map(e=>chip(e,s)).join('')+'</div></div>';}
+    return '<div class="card"><h2>Veckan<span class="n">v. '+isoWk(n)+'</span></h2><div class="d7s">'+h+'</div></div>';}
+  case 'matvecka':{let h='';for(let i=0;i<7;i++){const s=ds(addD(m,i));h+='<button class="m7'+(s===today?' today':'')+'" data-act="go" data-v="mat"><small>'+DS[i]+'</small>'+esc(S.meals[s]||'–')+'</button>';}return '<div class="card"><h2>Veckans mat</h2><div class="m7s">'+h+'</div></div>';}
+  case 'hjalp':return (H.helping.length?helperTile():'<div class="card"><h2>Hjälpuppdrag</h2><div class="empty">Du hjälper ingen familj just nu.</div></div>');
+  default:return T[type]?T[type]():'<div class="card"><div class="empty">Okänd ruta</div></div>';}}
+function dashView(){if(!Array.isArray(S.dash)||!S.dash.length){S.dash=dashDefault();setTimeout(save,0);}if(!(ui.dcur>=0)||ui.dcur>=S.dash.length)ui.dcur=0;
+  const X='<svg class="i" width="16" height="16" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',Z='<svg class="i" width="16" height="16" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>';
+  const pages=S.dash.map((d,pi)=>'<section class="dpage"><div class="dgrid">'+d.t.map((t,ti)=>'<div class="dtile w'+t[1]+' h'+t[2]+'" data-p="'+pi+'" data-i="'+ti+'">'+(ui.dedit?'<div class="dtool"><button data-act="dsize" data-p="'+pi+'" data-i="'+ti+'" aria-label="Ändra storlek">'+Z+'</button><button class="x" data-act="ddel" data-p="'+pi+'" data-i="'+ti+'" aria-label="Ta bort rutan">'+X+'</button></div>':'')+tileBody(t[0])+'</div>').join('')+
+    (ui.dedit?'<button class="dtile w1 h1 dadd" data-act="dlib">+ Lägg till ruta</button>':(d.t.length?'':'<div class="dtile w4 h1 dempty"><div class="card"><h2>Tom dashboard</h2><p class="mut">Tryck på Redigera och sedan Lägg till ruta.</p></div></div>'))+'</div></section>').join('');
+  return '<div class="dwrap'+(ui.dedit?' dedit':'')+'"><div class="dpages" id="dpages">'+pages+'</div><div class="ddots">'+S.dash.map((d,i)=>'<button data-act="dgo" data-i="'+i+'" class="'+(i===ui.dcur?'on':'')+'" aria-label="'+esc(d.n)+'"></button>').join('')+
+    (ui.dedit?'<button class="dnew" data-act="dnew">+ Ny dashboard</button>'+(S.dash.length>1?'<button class="dnew" data-act="drm">Ta bort den här</button>':''):'')+'</div></div>';}
+function dashTitle(){const t=$('#dtitle');if(!t||!S.dash||!S.dash[ui.dcur])return;
+  if(ui.dedit){if(!t.querySelector('input'))t.innerHTML='<input id="dname" aria-label="Namn på dashboarden">';t.querySelector('input').value=S.dash[ui.dcur].n;}else t.textContent=S.dash[ui.dcur].n;
+  const b=$('#dedb');if(b){b.textContent=ui.dedit?'Klar':'Redigera';b.classList.toggle('p',!!ui.dedit);b.classList.toggle('g',!ui.dedit);}}
+function dashAfter(){const on=document.body.classList.contains('dash');if(!on)return;const P=$('#dpages');if(!P)return;
+  const h=P.clientHeight;document.documentElement.style.setProperty('--rowh',Math.max(150,Math.floor((h-12-32)/3))+'px');
+  P.scrollLeft=ui.dcur*P.clientWidth;dashTitle();
+  P.addEventListener('scroll',()=>{const i=Math.round(P.scrollLeft/Math.max(1,P.clientWidth));if(i!==ui.dcur&&i>=0&&i<S.dash.length){ui.dcur=i;document.querySelectorAll('.ddots button[data-i]').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));dashTitle();}},{passive:true});}
+function dashLib(){const kids=S.members.filter(m=>m.kid);const items=Object.keys(DT).filter(k=>k!=='hjalp'||H.helping.length).map(k=>[k,DT[k][0],DT[k][1]+' × '+DT[k][2]]).concat(kids.map(k=>['barn:'+k.id,k.name,'Barnets ruta']));
+  $('#sheet').innerHTML='<h3>Lägg till ruta</h3><p class="mut" style="margin-top:-8px">Läggs till på '+esc(S.dash[ui.dcur].n)+'. Du kan ändra storlek efteråt.</p><div class="dlib">'+items.map(x=>'<button data-act="dadd" data-type="'+esc(x[0])+'"><b>'+esc(x[1])+'</b><span class="small">'+x[2]+'</span></button>').join('')+'</div><div class="acts"><button type="button" class="btn" data-act="mclose">Stäng</button></div>';
+  $('#modal').classList.add('on');}
+// Dra och släpp i redigeringsläget, långt tryck startar redigering
+(function(){let lp=null,lx=0,ly=0,dg=null;
+  document.addEventListener('pointerdown',e=>{if(!document.body.classList.contains('dash'))return;const tl=e.target.closest&&e.target.closest('.dtile:not(.dadd):not(.dempty)');if(!tl)return;
+    if(!ui.dedit){lx=e.clientX;ly=e.clientY;clearTimeout(lp);lp=setTimeout(()=>{lp=null;ui.dedit=true;ui.lpEat=true;render();try{navigator.vibrate&&navigator.vibrate(12);}catch(x){}},650);return;}
+    if(e.target.closest('.dtool'))return;e.preventDefault();const r=tl.getBoundingClientRect();const g=tl.cloneNode(true);g.className='dghost';g.style.cssText='left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px';document.body.appendChild(g);
+    tl.classList.add('drag');dg={tl:tl,g:g,dx:e.clientX-r.left,dy:e.clientY-r.top,p:+tl.dataset.p,i:+tl.dataset.i,to:null};});
+  document.addEventListener('pointermove',e=>{if(lp&&(Math.abs(e.clientX-lx)>8||Math.abs(e.clientY-ly)>8)){clearTimeout(lp);lp=null;}
+    if(!dg)return;dg.g.style.left=(e.clientX-dg.dx)+'px';dg.g.style.top=(e.clientY-dg.dy)+'px';dg.g.style.display='none';const el=document.elementFromPoint(e.clientX,e.clientY);dg.g.style.display='';
+    const t=el&&el.closest('.dtile:not(.dadd)');document.querySelectorAll('.dtile.dtarget').forEach(x=>x.classList.remove('dtarget'));
+    if(t&&t!==dg.tl&&+t.dataset.p===dg.p){t.classList.add('dtarget');dg.to=+t.dataset.i;}else dg.to=null;});
+  const end=()=>{clearTimeout(lp);lp=null;if(!dg)return;const d=dg;dg=null;d.g.remove();if(d.to!==null){const a=S.dash[d.p].t;const it=a.splice(d.i,1)[0];a.splice(d.to,0,it);save();}render();};
+  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+  document.addEventListener('click',e=>{if(ui.lpEat){ui.lpEat=false;e.stopPropagation();e.preventDefault();}},true);
+  document.addEventListener('change',e=>{if(e.target&&e.target.id==='dname'&&S.dash[ui.dcur]){S.dash[ui.dcur].n=e.target.value.trim()||S.dash[ui.dcur].n;save();}});
+  let wasWide=isWide();window.addEventListener('resize',()=>{const w=isWide();if(w!==wasWide){wasWide=w;render();}else if(document.body.classList.contains('dash'))dashAfter();});})();
+const MENUB='<svg width="28" height="28" viewBox="0 0 180 180" aria-hidden="true"><polyline points="40,150 40,90 90,40 140,90 140,150 40,150" fill="none" stroke="currentColor" stroke-width="10" stroke-linejoin="round" opacity=".55"/><circle cx="90" cy="40" r="19" fill="#B8643E"/><circle cx="40" cy="90" r="19" fill="#557089"/><circle cx="140" cy="90" r="19" fill="#6E7A45"/><circle cx="40" cy="150" r="19" fill="#C2953A"/><circle cx="140" cy="150" r="19" fill="#8A6A4F"/></svg>';
+const V={};
+V.hem=()=>{const T=homeT();
   const cols=[[],[],[]];S.tiles.forEach(t=>{if(t.on&&T[t.id])cols[t.col].push(T[t.id]());});
   const W=['minmax(0,1fr)','minmax(0,1.25fr)','minmax(0,.95fr)'];const used=[0,1,2].filter(i=>cols[i].length);
   const ban=(CLOUD&&ui.demo&&C.state!=='in')?'<div class="card lban"><span><b>Du testar med exempeldata</b><span class="small" style="display:block">Logga in för att dela kalender, lämna och hämta, mat och inköpslistan med familjen.</span></span><button class="btn p" data-act="login">Logga in med Google</button></div>':'';
+  if(isWide())return ban+dashView();
   if(!used.length)return ban+'<div class="card"><h2>Hemvyn är tom</h2><p class="mut">Välj rutor under Inställningar.</p><button class="btn p" data-act="go" data-v="installningar">Till inställningar</button></div>';
   return ban+'<div class="home" style="--cols:'+used.map(i=>W[i]).join(' ')+'">'+used.map(i=>'<div class="stackc">'+cols[i].join('')+'</div>').join('')+'</div>';};
 
@@ -1056,11 +1201,11 @@ V.installningar=()=>{const tl=S.tiles.map((t,i)=>'<div class="tl"><label class="
   const SEC={
     konto:['Konto',konto],
     lh:['Lämna och hämta',()=>card('Lämna och hämta','Platser där barnen lämnas och hämtas, med tider och vem som brukar göra det varje veckodag. Ändringar för en enstaka dag gör du direkt på hemvyn eller i kalendern.',pl+'<button class="btn" data-act="padd">+ Lägg till plats</button>')],
-    hemvy:['Hemvyn',()=>card('Hemvyn','Välj vilka rutor som visas, i vilken kolumn och i vilken ordning.',tl)+wxSet(card)+wxRulesCard(card)],
+    hemvy:['Hemvyn',()=>card('Dashboards på iPad och dator','Tryck på Redigera på hemvyn, eller håll fingret på en ruta, för att flytta, ändra storlek, lägga till och ta bort rutor. Dashboards sparas på den här enheten.','<button class="btn" data-act="dreset">Återställ till Idag, Veckan och Barnen</button>')+card('Hemvyn i mobilen','Välj vilka rutor som visas, i vilken kolumn och i vilken ordning.',tl)+wxSet(card)+wxRulesCard(card)],
     kal:['Kalendrar',()=>gcard()+card('Helgdagar och högtider','Röda dagar, aftnar och högtider som Lucia, Mors dag och Första advent visas i kalendern och på hemvyn. Gäller hela familjen.','<label class="ck"><input type="checkbox" data-ch="hol"'+(S.hol!==false?' checked':'')+'>Visa helgdagar och högtider</label><label class="ck"><input type="checkbox" data-ch="holoff"'+(S.holOff!==false?' checked':'')+(S.hol===false?' disabled':'')+'>Ingen lämning och hämtning på röda dagar, julafton, midsommarafton och nyårsafton</label><p class="small">Vill ni ändå lämna en sådan dag, öppna dagen med Ändra och bocka ur Ingen lämning.</p>')+card('Andra kalendrar (skola, förening)','Klistra in kalenderlänken (iCal) från skolan, föreningen eller din egen kalender. Händelserna visas med källa och kan bara läsas.',cl+'<form data-form="cal" class="calf"><div class="two"><div class="fld"><label for="c-src">Källa</label><select id="c-src">'+SOURCES.map(s=>'<option>'+s+'</option>').join('')+'</select></div><div class="fld"><label for="c-name">Namn</label><input type="text" id="c-name" placeholder="T.ex. Förskolan"></div></div><div class="fld"><label for="c-url">Kalenderlänk</label><input type="text" id="c-url" placeholder="https://… eller webcal://…"></div><button class="btn p" type="submit">Lägg till kalender</button><p class="small">I prototypen sparas bara kopplingen. Hämtningen byggs i etapp 1.</p></form>')],
     butik:['Butiken',()=>card('Butikens ordning','Sortera avdelningarna i den ordning du går i butiken. Inköpslistan följer den här ordningen.',S.cats.map((c,i)=>'<div class="ord"><span>'+esc(c)+'</span><button data-act="cat" data-i="'+i+'" data-d="-1" aria-label="Flytta upp">↑</button><button data-act="cat" data-i="'+i+'" data-d="1" aria-label="Flytta ner">↓</button>'+(c==='Övrigt'?'<span style="width:44px"></span>':'<button data-act="catdel" data-i="'+i+'" aria-label="Ta bort '+esc(c)+'">×</button>')+'</div>').join('')+'<form class="addrow" data-form="catadd" style="margin-top:12px"><input type="text" id="catadd" placeholder="Ny avdelning, t.ex. Apotek" autocomplete="off" aria-label="Ny avdelning"><button class="btn" type="submit">Lägg till</button></form>')+card('Appen har lärt sig','Varor som ni har flyttat till en annan avdelning hamnar där direkt nästa gång.',Object.keys(S.learn||{}).length?'<div class="lrn">'+Object.keys(S.learn).sort().map(k=>'<span>'+esc(k)+' → '+esc(S.learn[k])+'<button data-act="lrndel" data-k="'+esc(k)+'" aria-label="Glöm">×</button></span>').join('')+'</div>':'<p class="small">Inget ännu. Tryck på en vara i listan och byt avdelning, så kommer appen ihåg det.</p>')],
     avis:['Aviseringar',()=>{pushPrep();return avisCard(card);}],
-    utse:['Utseende',()=>card('Utseende','Automatiskt följer enhetens ljusa och mörka läge.','<div class="seg">'+[['auto','Automatiskt'],['light','Ljust'],['dark','Mörkt']].map(o=>'<button data-act="theme" data-v="'+o[0]+'" class="'+(S.theme===o[0]?'on':'')+'">'+o[1]+'</button>').join('')+'</div>')],
+    utse:['Utseende',()=>card('Utseende','Automatiskt följer enhetens ljusa och mörka läge.','<div class="seg">'+[['auto','Automatiskt'],['light','Ljust'],['dark','Mörkt']].map(o=>'<button data-act="theme" data-v="'+o[0]+'" class="'+(S.theme===o[0]?'on':'')+'">'+o[1]+'</button>').join('')+'</div>')+card('Menyn','Gäller iPad och dator på den här enheten.','<label class="ck"><input type="checkbox" data-ch="railpin"'+(S.railPin?' checked':'')+'>Visa menyn hela tiden i stället för att gömma den</label>')],
     pin:['PIN-lås',()=>card('PIN-lås','',(S.pin?'<p class="mut" style="margin-top:0">PIN är på. Familj och Inställningar kräver kod. Inköp, kalender och mat är alltid öppna.</p><button class="btn" data-act="pinoff">Stäng av PIN</button>':'<p class="mut" style="margin-top:0">Lås Familj och Inställningar så att barn och gäster inte ändrar av misstag.</p><form data-form="pin" class="addrow"><input type="text" id="pin-new" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="4 siffror" aria-label="Ny PIN-kod"><button class="btn p" type="submit">Slå på</button></form>'))],
     ipad:['iPad',()=>card('Sätt upp iPaden på väggen','','<ol class="tips"><li>Öppna appen i Safari och välj Dela → Lägg till på hemskärmen.</li><li>Inställningar → Skärm och ljusstyrka → Automatisk låsning: Aldrig.</li><li>Slå på Guidad åtkomst under Hjälpmedel för att låsa iPaden till appen.</li><li>Tryck Natt i toppen för klocka och mörk skärm på kvällen.</li></ol>')],
     om:['Om',()=>card('Om prototypen','','<p class="mut" style="margin-top:0">Händelser och väder är exempel. Allt sparas bara i den här webbläsaren och delas inte mellan enheter ännu.</p><button class="btn" data-act="reset">'+(ui.resetArm?'Tryck igen för att återställa':'Återställ exempeldata')+'</button>')]};
@@ -1170,7 +1315,7 @@ function cloudSubscribe(){if(C.ch)C.sb.removeChannel(C.ch);const ch=C.sb.channel
 function applyRemote(col,row,del){if(!row)return;if(!del&&col.t==='events'&&row.deleted){del=true;}if(del){const k=col.oldKey(row);if(k==null)return;col.remove(String(k));delete C.sent[col.t+':'+k];}
   else{const it=col.from(row);if(col.t==='members'){const old=mem(it.id);}col.put(it);C.sent[col.t+':'+col.key(it)]=JSON.stringify(col.to(it));}
   saveLocal();softRender();}
-function softRender(){pushSeen();const a=document.activeElement;const inView=a&&$('#view').contains(a);
+function softRender(){if(ui.dedit){C.pending=true;return;}pushSeen();const a=document.activeElement;const inView=a&&$('#view').contains(a);
   if(inView&&(a.tagName==='SELECT'||pickOpen())){C.pending=true;return;}
   let keep=null;if(inView&&a.id&&/INPUT|TEXTAREA/.test(a.tagName)&&a.type!=='checkbox'&&a.type!=='file'){keep={id:a.id,v:a.value,s:a.selectionStart,e:a.selectionEnd};}
   const sc=$('#view').scrollTop;render();$('#view').scrollTop=sc;
@@ -1225,7 +1370,7 @@ function render(){let v=(location.hash||'#hem').slice(1);if(v==='vecka'||v==='ma
   if(g){if(g.dataset.k!==gh){g.innerHTML=gh;g.dataset.k=gh;}g.classList.toggle('on',!!gh);document.body.classList.toggle('gated',!!gh);}
   const cb=$('#cloudBtn');if(cb){cb.style.display=CLOUD?'':'none';cb.innerHTML=cloudBtnHtml();}
   document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
-  const el=$('#view');el.className=(v==='hem'&&show==='hem'&&!(CLOUD&&ui.demo&&C.state!=='in'))?'fit':'';el.innerHTML=V[show]();header();
+  const el=$('#view');el.className=(v==='hem'&&show==='hem'&&!(CLOUD&&ui.demo&&C.state!=='in'))?'fit':'';el.innerHTML=V[show]();document.body.classList.toggle('dash',show==='hem'&&el.classList.contains('fit')&&isWide());document.body.classList.toggle('railpin',!!S.railPin);const mb=$('.menub');if(mb&&!mb.innerHTML)mb.innerHTML=MENUB;header();dashAfter();
   const jc=$('#jcar');if(jc){jc.scrollLeft=(ui.jsi||0)*jc.clientWidth;jc.addEventListener('scroll',()=>{const i=Math.round(jc.scrollLeft/Math.max(1,jc.clientWidth));if(i!==ui.jsi){ui.jsi=i;document.querySelectorAll('.jdots button').forEach((b,k)=>b.classList.toggle('on',k===i));}},{passive:true});}
   if(S.theme==='auto')document.documentElement.removeAttribute('data-app-theme');else document.documentElement.setAttribute('data-app-theme',S.theme);}
 const pickOpen=()=>{const a=document.activeElement;return !!(a&&a.tagName==='INPUT'&&(a.type==='time'||a.type==='date')&&$('#view').contains(a));};
@@ -1243,7 +1388,7 @@ function pickHtml(ro){return fam().map(m=>'<button type="button" class="pk'+(ui.
 function toast(msg,undo){ui.undo=undo;$('#tmsg').textContent=msg;$('#toast button').style.display=undo?'':'none';$('#toast').classList.add('on');clearTimeout(ui.tt);ui.tt=setTimeout(()=>$('#toast').classList.remove('on'),5000);}
 
 const A={
-  go:t=>{const cur=(location.hash||'#hem').slice(1);const v=t.dataset.v;if(cur===v||(v==='kalender'&&(cur==='vecka'||cur==='manad'))){toTop(true);return;}location.hash=v;},
+  go:t=>{document.body.classList.remove('mopenrail');const cur=(location.hash||'#hem').slice(1);const v=t.dataset.v;if(cur===v||(v==='kalender'&&(cur==='vecka'||cur==='manad'))){toTop(true);return;}location.hash=v;},
   cal:t=>{S.cal=t.dataset.v;go();toTop(false);toToday();},
   gconnect:()=>gconnect(),
   glist:()=>{gcall('calendars').then(d=>{ui.gcals=d.calendars;render();}).catch(e=>toast(e.message,null));},
@@ -1263,6 +1408,17 @@ const A={
   wradd:()=>{S.wxr=wxRules().map(x=>Object.assign({},x)).concat([{c:'cold',v:-5,t:''}]);go();setTimeout(()=>{const l=document.querySelectorAll('.wr input[type=text]');if(l.length)l[l.length-1].focus();},50);},
   wrdel:t=>{const R=wxRules().map(x=>Object.assign({},x));R.splice(+t.dataset.i,1);S.wxr=R;go();},
   wrreset:()=>{S.wxr=WXR0.map(x=>Object.assign({},x));go();toast('Klädtipsen är återställda',null);},
+  menu:()=>{document.body.classList.toggle('mopenrail');},
+  dedit:()=>{ui.dedit=!ui.dedit;if(!ui.dedit){C.pending=false;}render();},
+  dgo:t=>{ui.dcur=+t.dataset.i;const P=$('#dpages');if(P){try{P.scrollTo({left:ui.dcur*P.clientWidth,behavior:'smooth'});}catch(e){P.scrollLeft=ui.dcur*P.clientWidth;}}document.querySelectorAll('.ddots button[data-i]').forEach(b=>b.classList.toggle('on',+b.dataset.i===ui.dcur));dashTitle();},
+  dnew:()=>{S.dash.push({id:uid(),n:'Ny dashboard',t:[]});ui.dcur=S.dash.length-1;save();render();},
+  drm:()=>{if(S.dash.length<2)return;const i=ui.dcur;const old=S.dash[i];S.dash.splice(i,1);ui.dcur=Math.max(0,i-1);save();render();toast(old.n+' borttagen',()=>{S.dash.splice(i,0,old);ui.dcur=i;save();render();});},
+  ddel:t=>{const a=S.dash[+t.dataset.p].t;a.splice(+t.dataset.i,1);save();render();},
+  dsize:t=>{const it=S.dash[+t.dataset.p].t[+t.dataset.i];const k=DSIZES.findIndex(z=>z[0]===it[1]&&z[1]===it[2]);const z=DSIZES[(k+1)%DSIZES.length];it[1]=z[0];it[2]=z[1];save();render();},
+  dlib:()=>dashLib(),
+  dadd:t=>{const ty=t.dataset.type;const d=DT[ty]||['',2,2];S.dash[ui.dcur].t.push([ty,d[1],d[2]]);save();$('#modal').classList.remove('on');render();},
+  dreset:()=>{S.dash=dashDefault();ui.dcur=0;save();render();toast('Dashboards återställda',null);},
+  railpin:t=>{S.railPin=!S.railPin;save();render();},
   pon:()=>pushOn(),poff:()=>pushOff(),ptest:()=>pushTest(),
   tcol:t=>{S.tiles[+t.dataset.i].col=+t.dataset.v;go();},
   tmove:t=>{const i=+t.dataset.i,j=i+(+t.dataset.d);if(j<0||j>=S.tiles.length)return;const x=S.tiles[i];S.tiles[i]=S.tiles[j];S.tiles[j]=x;go();},
@@ -1347,6 +1503,7 @@ document.addEventListener('change',e=>{const t=e.target;const k=t.dataset&&t.dat
   if(k==='ppmt'){if(/^\d\d:\d\d$/.test(t.value)){P.prefs.mt=t.value;pushPrefs();}return;}
   if(k==='wr'){const R=wxRules().map(x=>Object.assign({},x));const r=R[+t.dataset.i];if(!r)return;const f=t.dataset.f;
     if(f==='c'){r.c=t.value;if(r.c==='rain'||r.c==='snow')delete r.v;else if(r.v==null||r.v==='')r.v=r.c==='cold'?5:r.c==='warm'?20:10;}else if(f==='v'){const n=parseFloat(String(t.value).replace(',','.'));if(!isNaN(n))r.v=n;}else r.t=t.value.trim();S.wxr=R;go();return;}
+  if(k==='railpin'){S.railPin=t.checked;save();render();return;}
   if(k==='hol'){S.hol=t.checked;go();return;}
   if(k==='holoff'){S.holOff=t.checked;go();return;}
   if(k==='wxp'){const x=WXP.filter(y=>y[0]===t.value)[0];if(!x)return;S.wx={name:x[0],lat:x[1],lon:x[2]};go();wxLoad(true);return;}
