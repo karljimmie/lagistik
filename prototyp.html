@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Lagistik – prototyp dashboards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root{--bg:#EEE6DA;--card:#FBF7F1;--soft:#F4ECE1;--ink:#2B231C;--mut:#786B5D;--line:#E0D4C3;--acc:#7A4E31;--accInk:#FBF7F1;--warn:#A4442F;
+  --c1:#557089;--c2:#B8643E;--c3:#6E7A45;--c4:#C2953A;--c5:#8A6A4F}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 Figtree,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
+.top{position:fixed;top:0;left:0;right:0;height:64px;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 10px) 18px 0;z-index:20;pointer-events:none}
+.top>*{pointer-events:auto}
+.logo{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:5px;display:flex}
+.logo svg{width:100%;height:100%}
+.ttl{font-weight:600;font-size:18px;letter-spacing:-.01em;color:var(--mut)}
+.ttl input{font:inherit;font-size:18px;font-weight:600;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:4px 10px;width:190px;color:var(--ink)}
+.sp{flex:1}
+.pill{border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:40px;padding:0 16px;display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:15px}
+.pill.p{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.pages{position:fixed;inset:0;top:calc(env(safe-area-inset-top) + 70px);bottom:calc(env(safe-area-inset-bottom) + 34px);display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pages::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;scroll-snap-align:start;padding:6px 18px 10px;height:100%}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:var(--rowh,180px);grid-auto-flow:row dense;gap:14px}
+.page{overflow-y:auto;scrollbar-width:none}.page::-webkit-scrollbar{display:none}
+.tile{position:relative;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 18px;overflow:hidden;display:flex;flex-direction:column;min-height:0;min-width:0;transition:transform .2s,box-shadow .2s}
+.tile h3{margin:0 0 8px;font-size:15px;font-weight:600;color:var(--mut);display:flex;align-items:center;gap:6px}
+.tile h3 .r{margin-left:auto;font-weight:500}
+.w1{grid-column:span 1}.w2{grid-column:span 2}.w3{grid-column:span 3}.w4{grid-column:span 4}.h1{grid-row:span 1}.h2{grid-row:span 2}.h3{grid-row:span 3}
+.dots{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 8px);display:flex;justify-content:center;gap:8px;z-index:5}
+.dots button{width:9px;height:9px;border-radius:50%;border:0;background:var(--line);padding:0}
+.dots button.on{background:var(--acc);width:22px;border-radius:5px}
+.dots button.add{width:auto;height:auto;background:none;color:var(--mut);font-size:13px;margin-left:6px;border-radius:0}
+/* innehåll i rutor */
+.clock{font-size:clamp(48px,8vw,92px);font-weight:700;letter-spacing:-.04em;line-height:.95}
+.date{font-size:20px;font-weight:600;margin-top:6px}.sub{color:var(--mut);font-size:15px}
+.hol{display:inline-block;margin-top:8px;background:var(--soft);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:600;color:var(--acc)}
+.wx{display:flex;align-items:center;gap:14px}.wx i{font-size:52px;color:var(--c4)}.wx b{font-size:48px;font-weight:700;letter-spacing:-.03em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips span{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:3px 11px;font-size:14px}
+.av{width:56px;height:56px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:22px;flex:none;box-shadow:0 0 0 3px var(--card)}
+.drop{display:flex;flex-direction:column;gap:12px;flex:1;justify-content:center}
+.dr{display:flex;align-items:center;gap:14px;background:var(--soft);border-radius:18px;padding:12px 16px}
+.dr .l{font-size:14px;color:var(--mut)}.dr .n{font-size:22px;font-weight:700;line-height:1.1}.dr .t{margin-left:auto;font-size:26px;font-weight:700;letter-spacing:-.02em}
+.kids{display:flex;margin-left:6px}.kids .av{width:26px;height:26px;font-size:12px;margin-left:-6px;box-shadow:0 0 0 2px var(--card)}
+.ev{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line);align-items:baseline}.ev:first-of-type{border-top:0}
+.ev b{font-variant-numeric:tabular-nums;min-width:48px}.ev span{flex:1;overflow-wrap:anywhere}
+.big{font-size:24px;font-weight:700;line-height:1.15;margin-top:2px}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;flex:1;min-height:0}
+.wd{background:var(--soft);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0;overflow:hidden}
+.wd.today{background:var(--acc);color:var(--accInk)}.wd.today .wdn{color:var(--accInk);opacity:.85}
+.wdn{font-size:13px;color:var(--mut)}.wdn b{display:block;font-size:22px;color:inherit;line-height:1}
+.wd.today .wdn b{color:var(--accInk)}
+.wd .e{font-size:13px;line-height:1.25;background:var(--card);color:var(--ink);border-radius:9px;padding:5px 7px;overflow-wrap:anywhere}
+.wd .e small{display:block;color:var(--mut);font-weight:600}
+.meals{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;flex:1}
+.meal{border-radius:14px;background:var(--soft);padding:8px 10px;font-size:14px;line-height:1.25;overflow-wrap:anywhere}.meal small{display:block;color:var(--mut);font-size:12px;font-weight:600}
+.kid{align-items:center;justify-content:center;text-align:center;gap:10px;cursor:pointer}
+.kid .av{width:120px;height:120px;font-size:52px;box-shadow:0 0 0 5px var(--card),0 0 0 7px var(--line)}
+.kid .nm{font-size:30px;font-weight:700}
+.kid .nx{background:var(--soft);border-radius:999px;padding:6px 14px;font-weight:600;color:var(--acc)}
+.nextr{flex-direction:row;align-items:center;gap:16px}.nextr i{font-size:40px;color:var(--c1)}
+.lst div{padding:7px 0;border-top:1px solid var(--line);font-size:16px}.lst div:first-of-type{border-top:0}
+/* redigeringsläge */
+.edit .tile{animation:wig .32s ease-in-out infinite alternate;touch-action:none;cursor:grab}
+.edit .tile:nth-child(2n){animation-delay:-.16s}
+@keyframes wig{from{transform:rotate(-.6deg)}to{transform:rotate(.6deg)}}
+.tool{display:none;position:absolute;top:8px;right:8px;gap:6px;z-index:2}
+.edit .tool{display:flex}
+.tool button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:18px;padding:0}
+.tool button.x{background:var(--warn);border-color:var(--warn);color:#fff}
+.tile.drag{opacity:.35}
+.tile.target{box-shadow:0 0 0 3px var(--acc)}
+.ghost{position:fixed;z-index:50;pointer-events:none;border-radius:22px;box-shadow:0 18px 40px rgba(0,0,0,.18);opacity:.95;transform:scale(1.03)}
+.addtile{border:2px dashed var(--line);background:none;color:var(--mut);align-items:center;justify-content:center;font-weight:600;display:none}
+.edit .addtile{display:flex}
+/* meny och blad */
+.scrim{position:fixed;inset:0;background:rgba(43,35,28,.35);z-index:60;opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.menu{position:fixed;top:0;bottom:0;left:0;width:260px;background:var(--card);z-index:61;transform:translateX(-105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);padding:calc(env(safe-area-inset-top) + 18px) 14px 18px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--line)}
+.menu.on{transform:none}
+.menu button{display:flex;align-items:center;gap:14px;border:0;background:none;border-radius:14px;padding:12px 14px;font-size:17px;font-weight:600;text-align:left}
+.menu button i{font-size:24px;color:var(--mut)}
+.menu button.on{background:var(--soft)}
+.menu p{color:var(--mut);font-size:13px;margin:auto 10px 0}
+.sheet{position:fixed;left:50%;bottom:0;width:min(640px,100%);transform:translate(-50%,105%);background:var(--card);border-radius:24px 24px 0 0;z-index:61;padding:20px 20px calc(env(safe-area-inset-bottom) + 20px);transition:transform .28s cubic-bezier(.2,.8,.2,1);max-height:80vh;overflow:auto}
+.sheet.on{transform:translate(-50%,0)}
+.sheet h2{margin:0 0 12px;font-size:20px}
+.lib{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lib button{border:1px solid var(--line);background:var(--soft);border-radius:16px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:4px}
+.lib button i{font-size:26px;color:var(--acc)}.lib button small{color:var(--mut)}
+/* rutin */
+.rut{position:fixed;inset:0;z-index:70;background:var(--bg);display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 20px) 28px 24px}
+.rut.on{display:flex}
+.rh{display:flex;align-items:center;gap:16px}.rh .av{width:72px;height:72px;font-size:32px}.rh h1{margin:0;font-size:34px}
+.steps{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:22px 0}
+.step{border:0;background:var(--card);border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:26px;font-weight:700;border:3px solid var(--line);transition:transform .2s,background .2s}
+.step i{font-size:84px;color:var(--c1)}
+.step .no{font-size:18px;color:var(--mut);font-weight:600}
+.step.done{background:var(--soft);border-color:var(--c3);transform:scale(.96)}
+.step.done i{color:var(--c3)}
+.step.now{border-color:var(--acc);box-shadow:0 0 0 6px rgba(122,78,49,.12)}
+.yay{display:none;flex:1;align-items:center;justify-content:center;flex-direction:column;gap:12px;font-size:44px;font-weight:700}
+.yay i{font-size:120px;color:var(--c4)}
+.rut.fin .steps{display:none}.rut.fin .yay{display:flex}
+.note{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 6px);font-size:12px;color:var(--mut);z-index:4}
+@media (max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(150px,auto)}.w3,.w4{grid-column:span 2}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="top">
+  <button class="logo" id="menuBtn" aria-label="Öppna menyn"><svg viewBox="0 0 180 180"><polyline points="40,150 40,90 90,40 140,90 140,150 40,150" fill="none" stroke="#7A4E31" stroke-width="9" stroke-linejoin="round"/><circle cx="90" cy="40" r="17" fill="#B8643E"/><circle cx="40" cy="90" r="17" fill="#557089"/><circle cx="140" cy="90" r="17" fill="#6E7A45"/><circle cx="40" cy="150" r="17" fill="#C2953A"/><circle cx="140" cy="150" r="17" fill="#8A6A4F"/></svg></button>
+  <span class="ttl" id="ttl"></span>
+  <span class="sp"></span>
+  <button class="pill" id="libBtn" style="display:none"><i class="ti ti-plus"></i>Lägg till ruta</button>
+  <button class="pill" id="editBtn"><i class="ti ti-layout-grid"></i>Redigera</button>
+</div>
+<div class="pages" id="pages"></div>
+<div class="dots" id="dots"></div>
+<div class="note">Prototyp – påhittad data, inget sparas i familjen</div>
+
+<div class="scrim" id="scrim"></div>
+<nav class="menu" id="menu">
+  <button class="on"><i class="ti ti-layout-dashboard"></i>Dashboards</button>
+  <button><i class="ti ti-calendar"></i>Kalender</button>
+  <button><i class="ti ti-shopping-cart"></i>Inköp</button>
+  <button><i class="ti ti-tools-kitchen-2"></i>Mat</button>
+  <button><i class="ti ti-users"></i>Familj</button>
+  <button><i class="ti ti-settings"></i>Inställningar</button>
+  <p>I prototypen visas bara hur menyn glider fram. Tryck utanför för att stänga.</p>
+</nav>
+<div class="sheet" id="sheet"><h2>Lägg till ruta</h2><div class="lib" id="lib"></div></div>
+<div class="rut" id="rut"></div>
+
+<script>
+(function(){
+var NAMES={jimmie:['Jimmie','#557089'],johanna:['Johanna','#B8643E'],vilma:['Vilma','#6E7A45'],valter:['Valter','#C2953A'],farmor:['Farmor','#8A6A4F']};
+function av(k,cls){var n=NAMES[k];return '<span class="av'+(cls?' '+cls:'')+'" style="background:'+n[1]+'">'+n[0][0]+'</span>';}
+var DL=['Söndag','Måndag','Tisdag','Onsdag','Torsdag','Fredag','Lördag'],DS=['Sön','Mån','Tis','Ons','Tor','Fre','Lör'],MO=['januari','februari','mars','april','maj','juni','juli','augusti','september','oktober','november','december'];
+var MEALS=['Pasta med köttfärssås','Fiskpinnar och potatismos','Linssoppa med bröd','Kycklinggryta med ris','Tacos','Pannkakor och sylt','Ugnsbakad lax'];
+var EVS=[[['08:30','Ring vårdcentralen'],['19:00','Löpning']],[['17:15','Barnrytmik']],[['19:00','Bokcirkel']],[['09:30','BVC Valter']],[['18:00','Fredagsmys']],[['10:00','Farmor och farfar kommer']],[['14:00','Kalas hos kusin Alva']]];
+var ROUT=[['ti-shirt','Pyjamas'],['ti-dental','Borsta tänderna'],['ti-book','Läsa bok'],['ti-moon-stars','Godnatt']];
+var TYPES={
+  klocka:{n:'Klocka och datum',i:'ti-clock',s:[2,1]},vader:{n:'Väder',i:'ti-sun',s:[2,1]},lamna:{n:'Lämna och hämta',i:'ti-car',s:[2,2]},
+  idag:{n:'Idag',i:'ti-list-check',s:[1,2]},mat:{n:'Mat ikväll',i:'ti-tools-kitchen-2',s:[1,1]},inkop:{n:'Inköpslistan',i:'ti-shopping-cart',s:[1,1]},
+  vecka:{n:'Veckan',i:'ti-calendar-week',s:[4,2]},matvecka:{n:'Veckans mat',i:'ti-bowl',s:[4,1]},
+  barn_vilma:{n:'Vilma',i:'ti-mood-kid',s:[2,2]},barn_valter:{n:'Valter',i:'ti-mood-kid',s:[2,2]},nasta:{n:'Nästa rutin',i:'ti-bell-ringing',s:[4,1]}};
+var DEF=[{n:'Idag',t:[['klocka',2,1],['vader',2,1],['lamna',2,2],['idag',1,2],['mat',1,1],['inkop',1,1]]},
+ {n:'Veckan',t:[['vecka',4,2],['matvecka',4,1]]},
+ {n:'Barnen',t:[['barn_vilma',2,2],['barn_valter',2,2],['nasta',4,1]]}];
+var D;try{D=JSON.parse(localStorage.getItem('lagistik_proto'));}catch(e){}if(!D)D=JSON.parse(JSON.stringify(DEF));
+function save(){try{localStorage.setItem('lagistik_proto',JSON.stringify(D));}catch(e){}}
+var edit=false,cur=0;
+function pad(n){return (n<10?'0':'')+n;}
+function monday(){var d=new Date();d.setHours(0,0,0,0);var w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return d;}
+function body(type){var now=new Date(),wi=(now.getDay()+6)%7;
+  switch(type){
+  case 'klocka':return '<div class="clock" data-clock>'+pad(now.getHours())+':'+pad(now.getMinutes())+'</div><div class="date">'+DL[now.getDay()]+' '+now.getDate()+' '+MO[now.getMonth()]+'</div><div class="sub">Vecka '+week(now)+'</div>';
+  case 'vader':return '<h3><i class="ti ti-map-pin"></i>Alingsås</h3><div class="wx"><i class="ti ti-cloud-rain"></i><b>3°</b><div><div style="font-weight:600">Regn från kl 15</div><div class="sub">Vind 4 m/s · i morgon 5°</div></div></div><div class="chips"><span>Regnkläder</span><span>Varm jacka</span></div>';
+  case 'lamna':return '<h3>Lämna och hämta <span class="r">Förskolan</span></h3><div class="drop"><div class="dr">'+av('johanna')+'<div><div class="l">Lämnar</div><div class="n">Johanna</div></div><span class="t">07:45</span></div><div class="dr">'+av('farmor')+'<div><div class="l">Hämtar</div><div class="n">Farmor</div></div><span class="t">16:15</span></div></div>';
+  case 'idag':return '<h3>Idag <span class="r">'+EVS[wi].length+' saker</span></h3>'+EVS[wi].map(function(e){return '<div class="ev"><b>'+e[0]+'</b><span>'+e[1]+'</span></div>';}).join('');
+  case 'mat':return '<h3><i class="ti ti-tools-kitchen-2"></i>Ikväll</h3><div class="big">'+MEALS[wi]+'</div>';
+  case 'inkop':return '<h3><i class="ti ti-shopping-cart"></i>Inköpslistan</h3><div class="big">7 varor</div><div class="sub">Mjölk, ströbröd, bananer …</div>';
+  case 'vecka':var m=monday(),h='';for(var i=0;i<7;i++){var d=new Date(m);d.setDate(m.getDate()+i);h+='<div class="wd'+(i===wi?' today':'')+'"><div class="wdn">'+DS[d.getDay()]+'<b>'+d.getDate()+'</b></div>'+(i<5?'<div class="e"><small>Förskolan</small>L Johanna · H '+(i===0?'Farmor':'Jimmie')+'</div>':'')+EVS[i].map(function(e){return '<div class="e"><small>'+e[0]+'</small>'+e[1]+'</div>';}).join('')+'</div>';}return '<h3>Veckan <span class="r">v. '+week(new Date())+'</span></h3><div class="wk">'+h+'</div>';
+  case 'matvecka':return '<h3><i class="ti ti-bowl"></i>Veckans mat</h3><div class="meals">'+MEALS.map(function(x,i){return '<div class="meal"><small>'+DS[(i+1)%7]+'</small>'+x+'</div>';}).join('')+'</div>';
+  case 'barn_vilma':return av('vilma')+'<div class="nm">Vilma</div><div class="nx">Läggdags kl 18:00</div><div class="sub">Tryck för att starta rutinen</div>';
+  case 'barn_valter':return av('valter')+'<div class="nm">Valter</div><div class="nx">Läggdags kl 18:00</div><div class="sub">Tryck för att starta rutinen</div>';
+  case 'nasta':return '<i class="ti ti-bell-ringing"></i><div><div class="sub">Nästa rutin</div><div class="big">Läggdags kl 18:00</div><div class="sub">En lugn melodi spelas när det är dags</div></div>';}
+  return '';}
+function week(d){d=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var dn=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-dn);var y=new Date(Date.UTC(d.getUTCFullYear(),0,1));return Math.ceil(((d-y)/864e5+1)/7);}
+function tileHTML(t,pi,ti){var cls='tile w'+t[1]+' h'+t[2]+(t[0].indexOf('barn_')===0?' kid':'')+(t[0]==='nasta'?' nextr':'');
+  return '<div class="'+cls+'" data-p="'+pi+'" data-i="'+ti+'" data-type="'+t[0]+'"><div class="tool"><button data-size aria-label="Ändra storlek"><i class="ti ti-arrows-diagonal"></i></button><button class="x" data-del aria-label="Ta bort ruta"><i class="ti ti-x"></i></button></div>'+body(t[0])+'</div>';}
+function rowh(){var P=document.getElementById('pages');var h=(P.clientHeight-16-28)/3;document.documentElement.style.setProperty('--rowh',Math.max(150,Math.floor(h))+'px');}
+function render(){var P=document.getElementById('pages');rowh();P.innerHTML=D.map(function(pg,pi){return '<section class="page"><div class="grid">'+pg.t.map(function(t,ti){return tileHTML(t,pi,ti);}).join('')+'<div class="tile w1 h1 addtile" data-addtile><i class="ti ti-plus" style="font-size:28px"></i>Lägg till ruta</div></div></section>';}).join('');
+  document.body.classList.toggle('edit',edit);dots();title();P.scrollLeft=cur*P.clientWidth;
+  document.getElementById('editBtn').innerHTML=edit?'<i class="ti ti-check"></i>Klar':'<i class="ti ti-layout-grid"></i>Redigera';document.getElementById('editBtn').classList.toggle('p',edit);
+  document.getElementById('libBtn').style.display=edit?'':'none';}
+function dots(){document.getElementById('dots').innerHTML=D.map(function(p,i){return '<button class="'+(i===cur?'on':'')+'" data-go="'+i+'" aria-label="'+p.n+'"></button>';}).join('')+(edit?'<button class="add" data-newdash>+ Ny dashboard</button>':'');}
+function title(){var el=document.getElementById('ttl');if(!D[cur])return;el.innerHTML=edit?'<input id="dname" value="'+D[cur].n.replace(/"/g,'&quot;')+'" aria-label="Namn på dashboarden">':D[cur].n;
+  var inp=document.getElementById('dname');if(inp)inp.addEventListener('change',function(){D[cur].n=inp.value.trim()||D[cur].n;save();dots();});}
+var P=document.getElementById('pages');
+P.addEventListener('scroll',function(){var i=Math.round(P.scrollLeft/P.clientWidth);if(i!==cur){cur=i;dots();title();}},{passive:true});
+document.addEventListener('click',function(e){var t=e.target.closest('button,[data-addtile],.tile');if(!t)return;
+  if(t.id==='menuBtn'){menu(true);return;}
+  if(t.id==='editBtn'){edit=!edit;render();return;}
+  if(t.id==='libBtn'||t.hasAttribute('data-addtile')){lib();return;}
+  if(t.hasAttribute('data-go')){cur=+t.getAttribute('data-go');P.scrollTo({left:cur*P.clientWidth,behavior:'smooth'});dots();title();return;}
+  if(t.hasAttribute('data-newdash')){D.push({n:'Ny dashboard',t:[]});cur=D.length-1;save();render();return;}
+  if(t.hasAttribute('data-del')){var tl=t.closest('.tile');D[+tl.dataset.p].t.splice(+tl.dataset.i,1);if(!D[cur].t.length&&D.length>1&&confirmEmpty()){}save();render();return;}
+  if(t.hasAttribute('data-size')){var tl2=t.closest('.tile'),it=D[+tl2.dataset.p].t[+tl2.dataset.i];var S=[[1,1],[2,1],[2,2],[1,2],[4,1],[4,2]];var k=S.findIndex(function(s){return s[0]===it[1]&&s[1]===it[2];});var n=S[(k+1)%S.length];it[1]=n[0];it[2]=n[1];save();render();return;}
+  if(t.hasAttribute('data-lib')){D[cur].t.push([t.getAttribute('data-lib'),TYPES[t.getAttribute('data-lib')].s[0],TYPES[t.getAttribute('data-lib')].s[1]]);save();sheet(false);render();return;}
+  if(!edit&&t.classList.contains('kid')){routine(t.dataset.type.slice(5));return;}
+});
+function confirmEmpty(){return false;}
+var scrim=document.getElementById('scrim');scrim.addEventListener('click',function(){menu(false);sheet(false);});
+function menu(on){document.getElementById('menu').classList.toggle('on',on);scrim.classList.toggle('on',on);}
+function sheet(on){document.getElementById('sheet').classList.toggle('on',on);scrim.classList.toggle('on',on);}
+function lib(){document.getElementById('lib').innerHTML=Object.keys(TYPES).map(function(k){return '<button data-lib="'+k+'"><i class="ti '+TYPES[k].i+'"></i><b>'+TYPES[k].n+'</b><small>'+TYPES[k].s[0]+' × '+TYPES[k].s[1]+'</small></button>';}).join('');sheet(true);}
+// långt tryck startar redigering
+var lp=null;P.addEventListener('pointerdown',function(e){if(edit)return;var tl=e.target.closest('.tile');if(!tl)return;lp=setTimeout(function(){edit=true;render();if(navigator.vibrate)navigator.vibrate(15);},600);});
+['pointerup','pointercancel','pointermove'].forEach(function(ev){P.addEventListener(ev,function(e){if(ev==='pointermove'&&lp&&Math.abs(e.movementX||0)+Math.abs(e.movementY||0)<3)return;clearTimeout(lp);lp=null;});});
+// dra och släpp
+var dg=null;
+P.addEventListener('pointerdown',function(e){if(!edit||e.target.closest('.tool'))return;var tl=e.target.closest('.tile:not(.addtile)');if(!tl)return;e.preventDefault();
+  var r=tl.getBoundingClientRect();var g=tl.cloneNode(true);g.classList.add('ghost');g.style.width=r.width+'px';g.style.height=r.height+'px';g.style.left=r.left+'px';g.style.top=r.top+'px';g.style.animation='none';document.body.appendChild(g);
+  tl.classList.add('drag');dg={tl:tl,g:g,dx:e.clientX-r.left,dy:e.clientY-r.top,p:+tl.dataset.p,i:+tl.dataset.i,to:null};try{tl.setPointerCapture(e.pointerId);}catch(x){}});
+document.addEventListener('pointermove',function(e){if(!dg)return;dg.g.style.left=(e.clientX-dg.dx)+'px';dg.g.style.top=(e.clientY-dg.dy)+'px';
+  dg.g.style.display='none';var el=document.elementFromPoint(e.clientX,e.clientY);dg.g.style.display='';var t=el&&el.closest('.tile:not(.addtile)');
+  document.querySelectorAll('.tile.target').forEach(function(x){x.classList.remove('target');});
+  if(t&&t!==dg.tl&&+t.dataset.p===dg.p){t.classList.add('target');dg.to=+t.dataset.i;}else dg.to=null;});
+document.addEventListener('pointerup',function(){if(!dg)return;var d=dg;dg=null;d.g.remove();
+  if(d.to!==null){var arr=D[d.p].t;var it=arr.splice(d.i,1)[0];arr.splice(d.to,0,it);save();}render();});
+// rutin för barn
+function routine(k){var R=document.getElementById('rut');var done=0;
+  function draw(){R.className='rut on'+(done>=ROUT.length?' fin':'');
+    R.innerHTML='<div class="rh">'+av(k)+'<h1>Läggdags, '+NAMES[k][0]+'</h1><span class="sp" style="flex:1"></span><button class="pill" data-close><i class="ti ti-x"></i>Stäng</button></div>'+
+    '<div class="steps">'+ROUT.map(function(s,i){return '<button class="step'+(i<done?' done':'')+(i===done?' now':'')+'" data-step="'+i+'"><span class="no">'+(i+1)+'</span><i class="ti '+(i<done?'ti-circle-check':s[0])+'"></i>'+s[1]+'</button>';}).join('')+'</div>'+
+    '<div class="yay"><i class="ti ti-moon-stars"></i>Godnatt '+NAMES[k][0]+'!<div class="sub" style="font-size:20px;font-weight:500">Bra jobbat. Sov gott.</div><button class="pill" data-close style="margin-top:14px">Stäng</button></div>';}
+  R.onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-close')){R.className='rut';return;}if(b.hasAttribute('data-step')){var i=+b.getAttribute('data-step');if(i===done){done++;tone(done);draw();}}};
+  draw();}
+// mjuk ton när ett steg bockas av (prototyp)
+var AC=null;function tone(n){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var f=[392,440,494,523,587][Math.min(n-1,4)];var o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,AC.currentTime);g.gain.linearRampToValueAtTime(.12,AC.currentTime+.05);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+1.1);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+1.2);}catch(e){}}
+setInterval(function(){var c=document.querySelectorAll('[data-clock]'),n=new Date();c.forEach(function(x){x.textContent=pad(n.getHours())+':'+pad(n.getMinutes());});},10000);
+window.addEventListener('resize',function(){rowh();P.scrollLeft=cur*P.clientWidth;});
+render();
+})();
+</script>
+</body>
+</html>
