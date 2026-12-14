@@ -400,6 +400,30 @@ body:has(.shopbar) #toast{bottom:calc(240px + env(safe-area-inset-bottom))}
 .kn{font-size:30px;font-weight:700;letter-spacing:-.01em}
 .kev{display:flex;flex-direction:column;gap:4px;font-size:15px}.kev b{font-variant-numeric:tabular-nums}
 .kr{background:var(--soft);border-radius:999px;padding:5px 14px;font-weight:600;color:var(--acc);font-size:14px}
+.gvh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:6px}.gvh h1{font-size:24px;margin:0}.gvh .nv{margin-left:auto}.gvh .nv .btn{min-height:38px;padding:0 12px}
+.gw{margin:0 -14px;position:relative}
+.gtop{position:sticky;top:-14px;z-index:6;background:var(--bg);padding-top:4px;border-bottom:1px solid var(--line)}
+.gh,.gar{display:grid;grid-template-columns:34px repeat(7,minmax(0,1fr))}
+.ghd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0 6px;font-size:12px;color:var(--mut)}
+.ghd b{font-size:17px;font-weight:600;color:var(--ink);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.ghd.today span{color:var(--acc);font-weight:700}.ghd.today b{background:var(--acc);color:var(--accInk)}
+.ghd.red b{color:var(--warn)}.ghd.today.red b{color:var(--accInk)}
+.gar{padding-bottom:4px}.gac{display:flex;flex-direction:column;gap:2px;min-width:0;padding:0 1px}
+.gad{display:block;font-size:10.5px;line-height:1.25;border:1px solid var(--line);background:var(--soft);border-radius:5px;padding:2px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;color:var(--ink);font-family:inherit}
+.gad.hol2{background:none;border-color:transparent;color:var(--acc);font-weight:600;padding:0 2px}.gad.hol2.red{color:var(--warn)}
+.gad.off{color:var(--mut);background:none;border-style:dashed}
+.gbody{position:relative;margin-left:0}
+.ghr{position:absolute;left:0;right:0;height:0;border-top:1px solid var(--line)}
+.ghr span{position:absolute;left:4px;top:-8px;font-size:11px;color:var(--mut);background:var(--bg);padding-right:3px;font-variant-numeric:tabular-nums}
+.gcols{position:absolute;top:0;bottom:0;left:34px;right:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.gc{position:relative;border-left:1px solid var(--line);cursor:pointer}
+.gc.today{background:rgba(122,78,49,.05)}
+.gb{position:absolute;border:1px solid;border-left-width:3px;border-radius:6px;padding:2px 3px;overflow:hidden;text-align:left;display:flex;flex-direction:column;font-family:inherit;color:var(--ink);z-index:2;cursor:pointer}
+.gbt{font-size:11px;font-weight:600;line-height:1.2;overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto}
+.gbm{font-size:10px;color:var(--mut);line-height:1.2;margin-top:1px}
+.gj{flex-direction:row;align-items:center;padding:0 2px;border-left-width:1px}.gj .lhm .av{width:16px!important;height:16px!important;font-size:9px!important}
+.gnow{position:absolute;left:-3px;right:0;height:2px;background:var(--warn);z-index:3;pointer-events:none}
+.gnow::before{content:'';position:absolute;left:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--warn)}
 #upd{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translate(-50%,-160%);z-index:70;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.12);border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;font-size:15px;transition:transform .3s;max-width:calc(100vw - 24px)}
 #upd.on{transform:translate(-50%,0)}
 #upd span{flex:1;min-width:0;line-height:1.3}#upd .btn{flex:none;white-space:nowrap}
@@ -888,7 +912,7 @@ function avisCard(card){const intro=C.state==='helper'?'Påminnelse innan du ska
 
 
 // ---------- Automatisk uppdatering ----------
-const APPV='9.1';
+const APPV='9.2';
 const U={last:Date.now(),seen:null,t:0};
 ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{U.last=Date.now();},{passive:true}));
 function updIdle(){const a=document.activeElement;return Date.now()-U.last>60000&&!($('#modal')&&$('#modal').classList.contains('on'))&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName));}
@@ -1144,8 +1168,40 @@ V.hem=()=>{const T=homeT();
   if(!used.length)return ban+'<div class="card"><h2>Hemvyn är tom</h2><p class="mut">Välj rutor under Inställningar.</p><button class="btn p" data-act="go" data-v="installningar">Till inställningar</button></div>';
   return ban+'<div class="home" style="--cols:'+used.map(i=>W[i]).join(' ')+'">'+used.map(i=>'<div class="stackc">'+cols[i].join('')+'</div>').join('')+'</div>';};
 
+// ---------- Veckovy som tidsrutnät (mobil, som Google Kalender) ----------
+const GH=48;
+function gridWeek(){const m=addD(monday(new Date()),ui.wk*7);const today=ds(new Date());const days=[];for(let i=0;i<7;i++){const d=addD(m,i);days.push([d,ds(d)]);}
+  const mn=v=>{const q=String(v).split(':').map(Number);return q[0]*60+(q[1]||0);};
+  const head='<div class="gh"><div class="gg"></div>'+days.map(x=>'<div class="ghd'+(x[1]===today?' today':'')+holRed(x[1])+'"><span>'+DS[wd(x[0])].charAt(0)+'</span><b>'+x[0].getDate()+'</b></div>').join('')+'</div>';
+  const allday=days.map(x=>{const s=x[1];let h='';const ho=hol(s);if(ho)h+='<span class="gad hol2'+(ho.red?' red':'')+'">'+esc(ho.n)+'</span>';
+    evs(s).filter(e=>!e.time).forEach(e=>{const t=tint(e);h+='<button class="gad" data-act="ev" data-id="'+e.id+'" style="background:'+t[0]+';border-color:'+t[1]+'">'+esc(e.title)+'</button>';});
+    jobs(s).filter(j=>j.key.indexOf('ev-')!==0&&j.off).forEach(j=>{h+='<span class="gad off">'+(j.shut?'Stängt':'Ingen '+esc(j.name))+'</span>';});return '<div class="gac">'+h+'</div>';});
+  const hasAd=allday.some(x=>x!=='<div class="gac"></div>');
+  let hours='';for(let h=0;h<24;h++)hours+='<div class="ghr" style="top:'+(h*GH)+'px"><span>'+(h?pad(h):'')+'</span></div>';
+  const cols=days.map(x=>{const s=x[1];const items=[];
+    evs(s).filter(e=>/^\d\d:\d\d$/.test(e.time||'')).forEach(e=>{const a=mn(e.time);let b=/^\d\d:\d\d$/.test(e.et||'')?mn(e.et):a+60;if(b<=a)b=a+60;items.push({a:a,b:Math.max(b,a+25),e:e});});
+    jobs(s).filter(j=>j.key.indexOf('ev-')!==0&&!j.off).forEach(j=>{[['l','lt','L'],['h','ht','H']].forEach(z=>{const w=j[z[0]];if(!w||w==='-'||!/^\d\d:\d\d$/.test(j[z[1]]||''))return;const a=mn(j[z[1]]);items.push({a:a,b:a+25,j:j,k:z[0],lab:z[2],w:w});});});
+    items.sort((p,q)=>p.a-q.a||q.b-p.b);const lanes=[];items.forEach(it=>{let l=0;while(lanes[l]!=null&&lanes[l]>it.a)l++;lanes[l]=it.b;it.l=l;});
+    items.forEach(it=>{it.n=1;items.forEach(o=>{if(o.a<it.b&&o.b>it.a)it.n=Math.max(it.n,o.l+1);});});
+    const blk=items.map(it=>{const st='top:'+(it.a/60*GH)+'px;height:'+Math.max(18,(it.b-it.a)/60*GH-2)+'px;left:calc('+(it.l/it.n*100)+'% + 1px);width:calc('+(100/it.n)+'% - 2px)';
+      if(it.j){const mm=mem(it.w);return '<button class="gb gj" data-act="job" data-key="'+esc(it.j.key)+'" data-date="'+s+'" style="'+st+';background:'+(mm?hexA(mm.color,.16):'var(--soft)')+';border-color:'+(mm?mm.color:'var(--line)')+'" aria-label="'+(it.k==='l'?'Lämnar ':'Hämtar ')+esc(mm?mm.name:'')+'">'+lhMini(it.w,it.lab)+'</button>';}
+      const t=tint(it.e);return '<button class="gb" data-act="ev" data-id="'+it.e.id+'" style="'+st+';background:'+t[0]+';border-color:'+t[1]+'"><span class="gbt">'+esc(it.e.title)+'</span><span class="gbm">'+it.e.time+(it.e.et?'–'+it.e.et:'')+'</span></button>';}).join('');
+    const now=new Date();const nl=s===today?'<div class="gnow" style="top:'+((now.getHours()*60+now.getMinutes())/60*GH)+'px"></div>':'';
+    return '<div class="gc'+(s===today?' today':'')+'" data-date="'+s+'">'+blk+nl+'</div>';}).join('');
+  const mo=MO[m.getMonth()];const mo2=MO[addD(m,6).getMonth()];
+  return '<div class="vh gvh"><h1>'+(mo===mo2?mo.charAt(0).toUpperCase()+mo.slice(1):mo.charAt(0).toUpperCase()+mo.slice(1,3)+'–'+mo2.slice(0,3))+'</h1><span class="mut">v. '+isoWk(m)+'</span><span class="nv"><button class="btn" data-act="wk" data-d="-1" aria-label="Förra veckan">‹</button><button class="btn" data-act="wk" data-d="0">Idag</button><button class="btn" data-act="wk" data-d="1" aria-label="Nästa vecka">›</button></span></div>'+
+    '<div class="gw" id="gw"><div class="gtop">'+head+(hasAd?'<div class="gar"><div class="gg"></div>'+allday.join('')+'</div>':'')+'</div><div class="gbody" style="height:'+(24*GH)+'px">'+hours+'<div class="gcols">'+cols+'</div></div></div>';}
+function gridAfter(){const g=$('#gw');if(!g)return;const sc=document.querySelector('main');const nowH=new Date().getHours();const h=Math.max(7,Math.min(nowH-1,16));
+  if(ui.gscroll!==false){ui.gscroll=false;const go2=()=>{const body=g.querySelector('.gbody');sc.scrollTop=body.offsetTop+h*GH-g.querySelector('.gtop').offsetHeight-8;};requestAnimationFrame(()=>requestAnimationFrame(go2));}}
+// Tryck på en tom plats lägger till en händelse den tiden. Svep åt sidan byter vecka.
+(function(){let sw=null;
+  document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.gc');if(!c||e.target.closest('.gb'))return;const r=c.getBoundingClientRect();const min=Math.max(0,Math.floor((e.clientY-r.top)/GH*2)/2*60);
+    openEv(null,c.dataset.date,pad(Math.min(23,Math.floor(min/60)))+':'+pad(min%60));});
+  document.addEventListener('touchstart',e=>{const g=e.target.closest&&e.target.closest('#gw');sw=g?{x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}:null;},{passive:true});
+  document.addEventListener('touchend',e=>{if(!sw)return;const t=e.changedTouches[0];const dx=t.clientX-sw.x,dy=t.clientY-sw.y;const quick=Date.now()-sw.t<600;sw=null;
+    if(quick&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.8){ui.wk+=dx<0?1:-1;ui.gscroll=true;render();}},{passive:true});})();
 const VK={};
-VK.vecka=()=>{const m=addD(monday(new Date()),ui.wk*7);const today=ds(new Date());let h='<div class="vh"><h1>Vecka '+isoWk(m)+'</h1><span class="mut">'+m.getDate()+' '+MO[m.getMonth()]+' – '+addD(m,6).getDate()+' '+MO[addD(m,6).getMonth()]+'</span><span class="nv"><button class="btn" data-act="wk" data-d="-1" aria-label="Förra veckan">‹</button><button class="btn" data-act="wk" data-d="0">Idag</button><button class="btn" data-act="wk" data-d="1" aria-label="Nästa vecka">›</button></span></div><div class="wk">';
+VK.vecka=()=>{if(!isWide())return gridWeek();const m=addD(monday(new Date()),ui.wk*7);const today=ds(new Date());let h='<div class="vh"><h1>Vecka '+isoWk(m)+'</h1><span class="mut">'+m.getDate()+' '+MO[m.getMonth()]+' – '+addD(m,6).getDate()+' '+MO[addD(m,6).getMonth()]+'</span><span class="nv"><button class="btn" data-act="wk" data-d="-1" aria-label="Förra veckan">‹</button><button class="btn" data-act="wk" data-d="0">Idag</button><button class="btn" data-act="wk" data-d="1" aria-label="Nästa vecka">›</button></span></div><div class="wk">';
   for(let i=0;i<7;i++){const d=addD(m,i);const s=ds(d);
     h+='<div class="col'+(s===today?' today':'')+holRed(s)+'"><div class="ch"><b>'+d.getDate()+'</b><span>'+DL[i]+'</span>'+holTag(s)+'</div>';
     jobs(s).filter(j=>j.key.indexOf('ev-')!==0).forEach(j=>{h+='<button class="wl'+(j.o?' chgd':'')+'" data-act="job" data-key="'+esc(j.key)+'" data-date="'+s+'"><span class="wln">'+esc(j.name)+'</span>'+(j.off?'<span class="small">'+(j.shut?'Stängt':'Ingen')+'</span>':'<span class="lhr">'+lhMini(j.l,'L')+lhMini(j.h,'H')+'</span>')+'</button>';});
@@ -1370,16 +1426,16 @@ function render(){let v=(location.hash||'#hem').slice(1);if(v==='vecka'||v==='ma
   if(g){if(g.dataset.k!==gh){g.innerHTML=gh;g.dataset.k=gh;}g.classList.toggle('on',!!gh);document.body.classList.toggle('gated',!!gh);}
   const cb=$('#cloudBtn');if(cb){cb.style.display=CLOUD?'':'none';cb.innerHTML=cloudBtnHtml();}
   document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
-  const el=$('#view');el.className=(v==='hem'&&show==='hem'&&!(CLOUD&&ui.demo&&C.state!=='in'))?'fit':'';el.innerHTML=V[show]();document.body.classList.toggle('dash',show==='hem'&&el.classList.contains('fit')&&isWide());document.body.classList.toggle('railpin',!!S.railPin);const mb=$('.menub');if(mb&&!mb.innerHTML)mb.innerHTML=MENUB;header();dashAfter();
+  const el=$('#view');el.className=(v==='hem'&&show==='hem'&&!(CLOUD&&ui.demo&&C.state!=='in'))?'fit':'';el.innerHTML=V[show]();document.body.classList.toggle('dash',show==='hem'&&el.classList.contains('fit')&&isWide());document.body.classList.toggle('railpin',!!S.railPin);const mb=$('.menub');if(mb&&!mb.innerHTML)mb.innerHTML=MENUB;header();dashAfter();gridAfter();
   const jc=$('#jcar');if(jc){jc.scrollLeft=(ui.jsi||0)*jc.clientWidth;jc.addEventListener('scroll',()=>{const i=Math.round(jc.scrollLeft/Math.max(1,jc.clientWidth));if(i!==ui.jsi){ui.jsi=i;document.querySelectorAll('.jdots button').forEach((b,k)=>b.classList.toggle('on',k===i));}},{passive:true});}
   if(S.theme==='auto')document.documentElement.removeAttribute('data-app-theme');else document.documentElement.setAttribute('data-app-theme',S.theme);}
 const pickOpen=()=>{const a=document.activeElement;return !!(a&&a.tagName==='INPUT'&&(a.type==='time'||a.type==='date')&&$('#view').contains(a));};
 const go=()=>{save();if(pickOpen()){C.pending=true;}else render();pushTouch();};
 
-function openEv(id,date){const e=id?S.events.filter(x=>x.id===id)[0]:null;ui.edit=e?e.id:null;
+function openEv(id,date,time){const e=id?S.events.filter(x=>x.id===id)[0]:null;ui.edit=e?e.id:null;
   ui.pick=e?e.who.slice():(adults()[0]?[adults()[0].id]:[]);const ro=e&&e.src;const dis=ro?' disabled':'';
   $('#sheet').innerHTML='<h3>'+(e?(ro?esc(e.title):'Ändra händelse'):'Ny händelse')+'</h3>'+(ro?'<div class="ro">Från '+esc(e.src)+'. Själva händelsen ändras där den kommer ifrån, men lämna och hämta kan du sätta här.</div>':'')+
-  '<form data-form="ev"><div class="fld"><label for="f-t">Vad</label><input type="text" id="f-t" required value="'+esc(e?e.title:'')+'" placeholder="T.ex. Simskola"'+dis+'></div><div class="fld"><label for="f-d">Datum</label><input type="date" id="f-d" value="'+(e?e.date:(date||ds(new Date())))+'"'+dis+'></div><div class="two tt2"><div class="fld"><label for="f-tm">Från</label><input type="time" id="f-tm" value="'+(e?e.time:'')+'"'+dis+'></div><div class="fld"><label for="f-et">Till</label><input type="time" id="f-et" value="'+(e?(e.et||''):'')+'"'+dis+'></div></div><p class="small" style="margin:-4px 0 10px">Lämna tiderna tomma för en heldagshändelse.</p>'+
+  '<form data-form="ev"><div class="fld"><label for="f-t">Vad</label><input type="text" id="f-t" required value="'+esc(e?e.title:'')+'" placeholder="T.ex. Simskola"'+dis+'></div><div class="fld"><label for="f-d">Datum</label><input type="date" id="f-d" value="'+(e?e.date:(date||ds(new Date())))+'"'+dis+'></div><div class="two tt2"><div class="fld"><label for="f-tm">Från</label><input type="time" id="f-tm" value="'+(e?e.time:(time||''))+'"'+dis+'></div><div class="fld"><label for="f-et">Till</label><input type="time" id="f-et" value="'+(e?(e.et||''):(time?plus1h(time):''))+'"'+dis+'></div></div><p class="small" style="margin:-4px 0 10px">Lämna tiderna tomma för en heldagshändelse.</p>'+
   '<div class="fld"><span class="lb">Vem</span><div class="pick" id="pick">'+pickHtml(ro)+'</div></div><div class="fld"><label for="f-r">Upprepa</label><select id="f-r"'+(e&&e.rid?' disabled':dis)+'><option value="n">Upprepas inte</option><option value="w">Varje vecka</option><option value="2w">Varannan vecka</option></select>'+(e&&e.rid?'<span class="small">Ingår i en serie i Google Kalender. Ändringar här gäller bara det här tillfället.</span>':'')+'</div>'+
   '<div class="lhbox"><div class="lb">Lämna och hämta</div><div class="two"><div class="fld"><label for="f-l">Skjutsar dit</label><select id="f-l">'+personOpts(e&&e.l!==undefined?e.l:'-')+'</select></div><div class="fld"><label for="f-h">Hämtar</label><select id="f-h">'+personOpts(e&&e.h!==undefined?e.h:'-')+'</select></div></div><div class="fld" style="max-width:50%"><label for="f-ht">Hämtas kl.</label><input type="time" id="f-ht" value="'+esc(e&&e.ht||'')+'"></div></div>'+
   '<div class="acts">'+(e&&!ro?'<button type="button" class="btn g del" data-act="evdel">Ta bort</button>':'')+'<button type="button" class="btn" data-act="mclose">Avbryt</button><button type="submit" class="btn p">Spara</button></div></form>';
@@ -1389,7 +1445,7 @@ function toast(msg,undo){ui.undo=undo;$('#tmsg').textContent=msg;$('#toast butto
 
 const A={
   go:t=>{document.body.classList.remove('mopenrail');const cur=(location.hash||'#hem').slice(1);const v=t.dataset.v;if(cur===v||(v==='kalender'&&(cur==='vecka'||cur==='manad'))){toTop(true);return;}location.hash=v;},
-  cal:t=>{S.cal=t.dataset.v;go();toTop(false);toToday();},
+  cal:t=>{S.cal=t.dataset.v;ui.gscroll=true;go();toTop(false);toToday();},
   gconnect:()=>gconnect(),
   glist:()=>{gcall('calendars').then(d=>{ui.gcals=d.calendars;render();}).catch(e=>toast(e.message,null));},
   glist2:()=>{ui.gpick=true;gcall('calendars').then(d=>{ui.gcals=d.calendars;render();}).catch(e=>toast(e.message,null));render();},
@@ -1521,7 +1577,7 @@ document.addEventListener('change',e=>{const t=e.target;const k=t.dataset&&t.dat
   if(k==='mkid'){m.kid=t.checked;go();}
   if(k==='mimg'&&t.files&&t.files[0]){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,128,128);m.img=c.toDataURL('image/jpeg',.82);go();};im.src=r.result;};r.readAsDataURL(t.files[0]);}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#modal').classList.remove('on');$('#night').classList.remove('on');}});
-window.addEventListener('hashchange',()=>{$('#modal').classList.remove('on');render();toTop(false);toToday();});
+window.addEventListener('hashchange',()=>{$('#modal').classList.remove('on');ui.gscroll=true;render();toTop(false);toToday();gridAfter();});
 let lastDay=ds(new Date());
 setInterval(()=>{if(ds(new Date())!==lastDay){lastDay=ds(new Date());render();}else header();},10000);
 render();

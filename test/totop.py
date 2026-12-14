@@ -15,6 +15,6 @@ with sync_playwright() as p:
     pg.evaluate(f"document.querySelector('{sc}').scrollTop=800");pg.evaluate("document.querySelector('.nav[data-v=familj]').click()");pg.wait_for_timeout(500)
     ok(top()==0,f'{w}px: byte av vy landar högst upp')
     pg.evaluate(f"document.querySelector('{sc}').scrollTop=600");pg.evaluate("document.querySelector('.nav[data-v=kalender]').click()");pg.wait_for_timeout(1600)
-    ok(0<=pg.evaluate("document.querySelector('.wk .col.today').getBoundingClientRect().top")<h*0.5,f'{w}px: tillbaka till kalendern visar dagens dag')
+    ok(0<=pg.evaluate("document.querySelector('.wk .col.today, .ghd.today').getBoundingClientRect().top")<h*0.5,f'{w}px: tillbaka till kalendern visar dagens dag')
     pg.close()
   print('JS-fel:',errs);b.close()
