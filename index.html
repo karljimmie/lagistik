@@ -315,9 +315,14 @@ body.mopen main,body.mopen #view,body.mopen #gate{overflow:hidden!important}
 .shint{margin:10px 0 0}
 .shopwrap.big .item{min-height:62px;font-size:21px}.shopwrap.big .cat{font-size:15px}
 .lrn{display:flex;flex-wrap:wrap;gap:6px}.lrn span{display:inline-flex;align-items:center;gap:4px;background:var(--soft);border-radius:999px;padding:2px 4px 2px 10px;font-size:14px}.lrn button{border:0;background:none;width:28px;height:28px;color:var(--mut);cursor:pointer}
-body:has(.shopbar) #toast{bottom:calc(240px + env(safe-area-inset-bottom))}
-@media (min-width:701px){body:has(.shopbar) #toast{bottom:24px}}
-@media (max-width:700px){.shopwrap>.shopbar{order:1;position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));z-index:5;box-shadow:0 -6px 20px rgba(0,0,0,.06)}.shopcard{margin-bottom:0}}
+.shopbar #sgbox:not(:empty){margin-top:8px}.shopbar .sgs{padding:0}
+.smsg{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin-bottom:8px;min-height:28px}.smsg span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px}.smsg svg{stroke:var(--acc);flex:none}
+.smsg button{border:0;background:none;color:var(--acc);font:inherit;font-weight:600;padding:4px 2px;cursor:pointer}
+@keyframes sflash{0%{background:var(--soft)}100%{background:var(--card)}}.srow.flash .item{animation:sflash 1.6s ease-out}
+@media (max-width:700px){.shopcard{margin-bottom:0}
+body.typing .rail{display:none}
+body.typing .shopbar{position:sticky;top:0;z-index:5;box-shadow:0 8px 20px rgba(0,0,0,.10)}
+body.typing #view{padding-bottom:60vh}}
 
 .stackc>.card,.dtile>.card{container-type:inline-size}
 @container (max-width:300px){
@@ -916,7 +921,7 @@ function avisCard(card){const intro=C.state==='helper'?'Påminnelse innan du ska
 
 
 // ---------- Automatisk uppdatering ----------
-const APPV='9.4';
+const APPV='9.5';
 const U={last:Date.now(),seen:null,t:0};
 ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{U.last=Date.now();},{passive:true}));
 function updIdle(){const a=document.activeElement;return Date.now()-U.last>60000&&!($('#modal')&&$('#modal').classList.contains('on'))&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName));}
@@ -1031,7 +1036,13 @@ function addItem(raw){const p=parseItem(raw);if(!p.name)return null;const key=no
   if(ex&&!ex.done){ex.qty=addQty(ex.qty,p.qty);return {merged:ex};}
   if(ex&&ex.done){ex.done=false;ex.doneAt=null;ex.qty=p.qty;return {reopened:ex};}
   const it={id:uid(),name:p.name,cat:guess(p.name),done:false,qty:p.qty,note:''};S.shop.unshift(it);return {added:it};}
-function shopToast(r){if(!r)return;if(r.merged)toast(r.merged.name+' fanns redan, nu '+r.merged.qty,null);else if(r.reopened)toast(r.reopened.name+' ligger på listan igen',null);}
+function shopToast(r){if(!r)return;const it=r.added||r.merged||r.reopened;
+  const txt=r.merged?it.name+' fanns redan, nu '+(it.qty||'fler'):r.reopened?it.name+' ligger på listan igen':it.name+' under '+(S.cats.indexOf(it.cat)>-1?it.cat:'Övrigt');
+  ui.smsg={txt:txt,id:it.id,add:!!r.added,t:Date.now()};const b=$('#sgbox');if(b&&!($('#sadd')&&$('#sadd').value))b.innerHTML=shopSg();
+  const row=document.querySelector('.srow[data-id="'+it.id+'"]');if(row){row.classList.remove('flash');void row.offsetWidth;row.classList.add('flash');}
+  if(!document.body.classList.contains('typing')&&!r.added)toast(txt,null);}
+function shopSg(){const m=ui.smsg&&Date.now()-ui.smsg.t<6000?ui.smsg:null;
+  return (m?'<div class="smsg"><span>'+RING+' '+esc(m.txt)+'</span>'+(m.add?'<button type="button" data-act="sundo" data-id="'+m.id+'">Ångra</button>':'')+'</div>':'')+(ui.shopMode?'':chipRow(buyAgain(),'Köp igen'));}
 function buyAgain(){const open={};S.shop.forEach(x=>{if(!x.done)open[normName(x.name)]=1;});
   const fr=Object.keys(S.freq||{}).map(k=>S.freq[k]).filter(f=>f.n>=2&&!open[normName(f.name)]).sort((a,b)=>b.n-a.n||b.t-a.t).map(f=>f.name);
   const qk=(S.quick||[]).filter(q=>!open[normName(q)]&&fr.indexOf(q)<0);return fr.concat(qk).slice(0,8);}
@@ -1053,7 +1064,7 @@ function shopList(compact){const open=S.shop.filter(x=>!x.done);const done=S.sho
     if(!compact)h+=done.sort((a,b)=>String(b.doneAt||'').localeCompare(String(a.doneAt||''))).map(shopRow).join('');}
   return h;}
 const addForm=id=>'<form class="addrow" data-form="shop"><input type="text" id="'+id+'" placeholder="Lägg till vara, t.ex. 2 mjölk" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Ny vara"><button class="btn p" type="submit" aria-label="Lägg till" style="padding:0 12px"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></form>';
-function shopBar(){return '<div class="shopbar" id="shopbar"><div id="sgbox">'+chipRow(buyAgain(),'Köp igen')+'</div>'+addForm('sadd')+'</div>';}
+function shopBar(){return '<div class="shopbar" id="shopbar">'+addForm('sadd')+'<div id="sgbox">'+shopSg()+'</div></div>';}
 function shopProg(){const t=S.shop.length,l=S.shop.filter(x=>!x.done).length;if(!t)return '';return '<div class="sprog"><div style="width:'+Math.round((t-l)/t*100)+'%"></div></div>';}
 // Redigera en vara
 function openItem(id){const x=S.shop.filter(y=>y.id===id)[0];if(!x)return;ui.item=id;
@@ -1514,6 +1525,7 @@ const A={
   upd:()=>updGo(),
   undo:()=>{if(ui.undo){ui.undo();ui.undo=null;go();}$('#toast').classList.remove('on');},
   quick:t=>{const f=document.activeElement&&document.activeElement.id==='sadd';const r=addItem(t.dataset.n);go();shopToast(r);if(f&&$('#sadd'))$('#sadd').focus();},
+  sundo:t=>{S.shop=S.shop.filter(x=>x.id!==t.dataset.id);ui.smsg=null;const f=document.activeElement&&document.activeElement.id==='sadd';go();if(f&&$('#sadd'))$('#sadd').focus();},
   sgpick:t=>{const inp=$('#sadd');const p=parseItem(inp?inp.value:'');const r=addItem((p.qty?p.qty+' ':'')+t.dataset.n);go();shopToast(r);if($('#sadd'))$('#sadd').focus();},
   iedit:t=>openItem(t.dataset.id),idel:()=>{$('#modal').classList.remove('on');itemDel(ui.item);},
   shopmode:()=>{ui.shopMode=!ui.shopMode;if(ui.shopMode)wakeOn();else wakeOff();render();},
@@ -1560,8 +1572,11 @@ function etAuto(t){const et=$('#f-et');if(!et)return;if(!t.value){et.value='';t.
 function plus1h(v){const q=v.split(':').map(Number);return q[0]>=23?'23:59':pad(q[0]+1)+':'+pad(q[1]||0);}
 ['input','change','blur'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(t&&t.id==='f-tm')etAuto(t);},true));
 document.addEventListener('input',e=>{const t=e.target;
-  if(t.id==='sadd'&&$('#sgbox')){const v=t.value.trim();if(!v)$('#sgbox').innerHTML=chipRow(buyAgain(),'Köp igen');else{const p=parseItem(v);const sg=suggest(p.name||v);$('#sgbox').innerHTML=sg.length?'<div class="sgs">'+sg.map(n=>'<button type="button" data-act="sgpick" data-n="'+esc(n)+'">'+esc(n)+'</button>').join('')+'</div>':'<div class="sgs"><span class="sgl">Hamnar under '+esc(guess(p.name||v))+(p.qty?' · '+esc(p.qty):'')+'</span></div>';}}});
-document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('.sgs button,.shopbar .btn'))e.preventDefault();});
+  if(t.id==='sadd'&&$('#sgbox')){const v=t.value.trim();if(!v)$('#sgbox').innerHTML=shopSg();else{const p=parseItem(v);const sg=suggest(p.name||v);$('#sgbox').innerHTML=sg.length?'<div class="sgs">'+sg.map(n=>'<button type="button" data-act="sgpick" data-n="'+esc(n)+'">'+esc(n)+'</button>').join('')+'</div>':'<div class="sgs"><span class="sgl">Hamnar under '+esc(guess(p.name||v))+(p.qty?' · '+esc(p.qty):'')+'</span></div>';}}});
+document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('.sgs button,.shopbar .btn,.smsg button'))e.preventDefault();});
+document.addEventListener('focusin',e=>{if(e.target.id!=='sadd'||isWide())return;const was=document.body.classList.contains('typing');document.body.classList.add('typing');
+  if(!was)setTimeout(()=>{const sc=document.querySelector('main'),b=$('#shopbar');if(sc&&b){const d=b.getBoundingClientRect().top-sc.getBoundingClientRect().top-6;if(d>0)sc.scrollTop+=d;}},250);});
+document.addEventListener('focusout',e=>{if(e.target.id!=='sadd')return;setTimeout(()=>{const a=document.activeElement;if(!a||a.id!=='sadd')document.body.classList.remove('typing');},200);});
 document.addEventListener('change',e=>{const t=e.target;const k=t.dataset&&t.dataset.ch;if(!k)return;
   if(k==='meal'){S.meals[t.dataset.date]=t.value.trim();save();return;}
   if(k==='pp'){P.prefs[t.dataset.k]=t.checked;pushPrefs();return;}
