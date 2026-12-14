@@ -888,7 +888,7 @@ function avisCard(card){const intro=C.state==='helper'?'Påminnelse innan du ska
 
 
 // ---------- Automatisk uppdatering ----------
-const APPV='9.0';
+const APPV='9.1';
 const U={last:Date.now(),seen:null,t:0};
 ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{U.last=Date.now();},{passive:true}));
 function updIdle(){const a=document.activeElement;return Date.now()-U.last>60000&&!($('#modal')&&$('#modal').classList.contains('on'))&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName));}
@@ -1493,7 +1493,12 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.datas
     const data={title:title,date:$('#f-d').value||ds(new Date()),time:tm0,et:et0,rep:$('#f-r').disabled?'n':$('#f-r').value,who:ui.pick.slice(),l:$('#f-l').value,h:$('#f-h').value,ht:$('#f-ht').value};
     if(ui.edit){const ev=S.events.filter(x=>x.id===ui.edit)[0];Object.keys(data).forEach(k=>{ev[k]=data[k];});}else{data.id=uid();data.src='';S.events.push(data);}
     $('#modal').classList.remove('on');go();}});
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='f-tm'){const et=$('#f-et');if(et&&t.value&&(!et.value||et.value<=t.value)){const q=t.value.split(':').map(Number);const hh=Math.min(23,q[0]+1);et.value=pad(hh)+':'+(q[0]>=23?'59':pad(q[1]));}if(et&&!t.value)et.value='';}
+function etAuto(t){const et=$('#f-et');if(!et)return;if(!t.value){et.value='';t.dataset.prev='';return;}const mn=v=>{const q=String(v).split(':').map(Number);return q[0]*60+(q[1]||0);};
+  const prev=t.dataset.prev!==undefined?t.dataset.prev:t.defaultValue;let dur=60;if(prev&&et.value&&mn(et.value)>mn(prev))dur=mn(et.value)-mn(prev);
+  if(!et.value||prev!==t.value){const e2=Math.min(23*60+59,mn(t.value)+dur);et.value=pad(Math.floor(e2/60))+':'+pad(e2%60);}t.dataset.prev=t.value;}
+function plus1h(v){const q=v.split(':').map(Number);return q[0]>=23?'23:59':pad(q[0]+1)+':'+pad(q[1]||0);}
+['input','change','blur'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(t&&t.id==='f-tm')etAuto(t);},true));
+document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='sadd'&&$('#sgbox')){const v=t.value.trim();if(!v)$('#sgbox').innerHTML=chipRow(buyAgain(),'Köp igen');else{const p=parseItem(v);const sg=suggest(p.name||v);$('#sgbox').innerHTML=sg.length?'<div class="sgs">'+sg.map(n=>'<button type="button" data-act="sgpick" data-n="'+esc(n)+'">'+esc(n)+'</button>').join('')+'</div>':'<div class="sgs"><span class="sgl">Hamnar under '+esc(guess(p.name||v))+(p.qty?' · '+esc(p.qty):'')+'</span></div>';}}});
 document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('.sgs button,.shopbar .btn'))e.preventDefault();});
 document.addEventListener('change',e=>{const t=e.target;const k=t.dataset&&t.dataset.ch;if(!k)return;
