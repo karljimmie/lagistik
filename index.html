@@ -2,7 +2,7 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lagistik">
 <meta name="theme-color" content="#EEE6DA">
@@ -72,6 +72,8 @@ input[type=time]{padding:0 10px}input[type=time]::-webkit-calendar-picker-indica
 main{padding:14px 14px 0}
 #view,#view.fit{flex:none;min-height:auto;height:auto;overflow:visible;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 #toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}
+html,body{overflow-x:hidden}
 }
 @supports (height:100dvh){html,body,.app{height:100dvh}}
 </style>
@@ -912,7 +914,7 @@ function avisCard(card){const intro=C.state==='helper'?'Påminnelse innan du ska
 
 
 // ---------- Automatisk uppdatering ----------
-const APPV='9.2';
+const APPV='9.3';
 const U={last:Date.now(),seen:null,t:0};
 ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{U.last=Date.now();},{passive:true}));
 function updIdle(){const a=document.activeElement;return Date.now()-U.last>60000&&!($('#modal')&&$('#modal').classList.contains('on'))&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName));}
