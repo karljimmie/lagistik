@@ -14,7 +14,7 @@ for h in range(0,24*5):
 body=json.dumps({'timeSeries':ts})
 with sync_playwright() as p:
   b=p.chromium.launch();ctx=b.new_context(viewport={'width':390,'height':844},locale='sv-SE',timezone_id='Europe/Stockholm')
-  ctx.add_init_script("window.__LAGISTIK_TEST=true;window.__mockV3=true;window.__LAGISTIK_WX='https://opendata-download-metfcst.smhi.se/mock.json';")
+  ctx.add_init_script("window.__LAGISTIK_TEST=true;window.__onbDemo=true;window.__mockV3=true;window.__LAGISTIK_WX='https://opendata-download-metfcst.smhi.se/mock.json';")
   ctx.route('**/supabase-js@2.45.4/**',lambda r:r.fulfill(status=200,content_type='application/javascript',body=mock))
   ctx.route('**/opendata-download-metfcst.smhi.se/**',lambda r:r.fulfill(status=200,content_type='application/json',body=body))
   A=ctx.new_page();A.on('pageerror',lambda e:errs.append(str(e)));A.goto(URL);A.wait_for_timeout(300);A.click('.gbtn');A.wait_for_timeout(800)

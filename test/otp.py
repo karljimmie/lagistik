@@ -8,7 +8,7 @@ def ok(c,m):
 def db(pg): return json.loads(pg.evaluate("localStorage.getItem('mockdb')"))
 with sync_playwright() as p:
   b=p.chromium.launch();ctx=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,locale='sv-SE',is_mobile=True,has_touch=True)
-  ctx.add_init_script('window.__LAGISTIK_TEST=true;window.__mockV3=true;window.__mockV4=true;window.__LAGISTIK_POLL=1500;')
+  ctx.add_init_script('window.__LAGISTIK_TEST=true;window.__onbDemo=true;window.__mockV3=true;window.__mockV4=true;window.__LAGISTIK_POLL=1500;')
   ctx.route('**/supabase-js@2.45.4/**',lambda r:r.fulfill(status=200,content_type='application/javascript',body=mock));ctx.route('**/smhi.se/**',lambda r:r.abort())
   A=ctx.new_page();A.on('pageerror',lambda e:errs.append('A '+str(e)));A.goto(URL);A.wait_for_timeout(400)
   A.screenshot(path='shots8/login-a.png')
