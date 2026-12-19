@@ -431,6 +431,14 @@ body.typing #view{padding-bottom:60vh}}
 .gj{flex-direction:row;align-items:center;padding:0 2px;border-left-width:1px}.gj .lhm .av{width:16px!important;height:16px!important;font-size:9px!important}
 .gnow{position:absolute;left:-3px;right:0;height:2px;background:var(--warn);z-index:3;pointer-events:none}
 .gnow::before{content:'';position:absolute;left:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--warn)}
+.lbox{display:flex;flex-direction:column;gap:12px;width:100%;max-width:360px;margin:0 auto}
+.lgg{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:600}
+.lor{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px}.lor::before,.lor::after{content:'';flex:1;height:1px;background:var(--line)}
+.lform{display:flex;gap:8px}.lform input{flex:1;min-width:0}.lform .btn{flex:none}
+.lcode{letter-spacing:.3em;font-variant-numeric:tabular-nums;text-align:center;font-weight:600}
+.lhint{margin:0;text-align:center}.lsent{margin:0;text-align:center}
+.lnk{border:0;background:none;color:var(--acc);font:inherit;font-weight:600;padding:4px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #upd{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translate(-50%,-160%);z-index:70;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.12);border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;font-size:15px;transition:transform .3s;max-width:calc(100vw - 24px)}
 #upd.on{transform:translate(-50%,0)}
 #upd span{flex:1;min-width:0;line-height:1.3}#upd .btn{flex:none;white-space:nowrap}
@@ -921,7 +929,7 @@ function avisCard(card){const intro=C.state==='helper'?'Påminnelse innan du ska
 
 
 // ---------- Automatisk uppdatering ----------
-const APPV='9.5';
+const APPV='9.6';
 const U={last:Date.now(),seen:null,t:0};
 ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{U.last=Date.now();},{passive:true}));
 function updIdle(){const a=document.activeElement;return Date.now()-U.last>60000&&!($('#modal')&&$('#modal').classList.contains('on'))&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName));}
@@ -1178,7 +1186,7 @@ const V={};
 V.hem=()=>{const T=homeT();
   const cols=[[],[],[]];S.tiles.forEach(t=>{if(t.on&&T[t.id])cols[t.col].push(T[t.id]());});
   const W=['minmax(0,1fr)','minmax(0,1.25fr)','minmax(0,.95fr)'];const used=[0,1,2].filter(i=>cols[i].length);
-  const ban=(CLOUD&&ui.demo&&C.state!=='in')?'<div class="card lban"><span><b>Du testar med exempeldata</b><span class="small" style="display:block">Logga in för att dela kalender, lämna och hämta, mat och inköpslistan med familjen.</span></span><button class="btn p" data-act="login">Logga in med Google</button></div>':'';
+  const ban=(CLOUD&&ui.demo&&C.state!=='in')?'<div class="card lban"><span><b>Du testar med exempeldata</b><span class="small" style="display:block">Logga in för att dela kalender, lämna och hämta, mat och inköpslistan med familjen.</span></span><button class="btn p" data-act="tologin">Logga in</button></div>':'';
   if(isWide())return ban+dashView();
   if(!used.length)return ban+'<div class="card"><h2>Hemvyn är tom</h2><p class="mut">Välj rutor under Inställningar.</p><button class="btn p" data-act="go" data-v="installningar">Till inställningar</button></div>';
   return ban+'<div class="home" style="--cols:'+used.map(i=>W[i]).join(' ')+'">'+used.map(i=>'<div class="stackc">'+cols[i].join('')+'</div>').join('')+'</div>';};
@@ -1264,7 +1272,7 @@ V.installningar=()=>{const tl=S.tiles.map((t,i)=>'<div class="tl"><label class="
       return '<div class="pdr'+(d.on?'':' offd')+'"><label class="ck"><input type="checkbox" data-ch="pday" data-f="on"'+at+(d.on?' checked':'')+'>'+DS[i]+'</label><span class="pml">Lämnar</span><select aria-label="Lämnar '+DL[i]+'" data-ch="pday" data-f="l"'+at+'>'+personOpts(d.l)+'</select><input type="time" aria-label="Lämnas '+DL[i]+'" data-ch="pday" data-f="lt"'+at+' value="'+esc(d.lt)+'"><span class="pml">Hämtar</span><select aria-label="Hämtar '+DL[i]+'" data-ch="pday" data-f="h"'+at+'>'+personOpts(d.h)+'</select><input type="time" aria-label="Hämtas '+DL[i]+'" data-ch="pday" data-f="ht"'+at+' value="'+esc(d.ht)+'"></div>';}).join('')+'</div></div>').join('');
   const card=(t,d,body)=>'<div class="card"><h2>'+t+'</h2>'+(d?'<p class="small" style="margin-top:-4px">'+d+'</p>':'')+body+'</div>';
   const konto=()=>{if(!CLOUD)return card('Konto','','<p class="mut" style="margin-top:0">Inloggning och synk fungerar i appen på karljimmie.github.io/lagistik. Här visas prototypen med data bara i den här webbläsaren.</p>');
-    if(C.state!=='in')return card('Konto','Logga in med Google för att dela familjens planering mellan iPad, telefoner och dator.','<button class="btn p" data-act="login">Logga in med Google</button>'+(C.state==='err'?'<p class="small" style="color:var(--warn)">Fel: '+esc(C.err)+'</p>':''));
+    if(C.state!=='in')return card('Konto','Logga in för att dela familjens planering mellan iPad, telefoner och dator.',loginBox()+(C.state==='err'?'<p class="small" style="color:var(--warn)">Fel: '+esc(C.err)+'</p>':''));
     const rows=S.members.filter(m=>!m.kid).map(m=>{if(m.helper){const l=hlink(m.id);const hs=!C.v4?'Hjälpare. Kör steg 08 i Supabase för att kunna bjuda in.':l&&l.user_id?'Hjälpare · inloggad':l&&l.invite_email?'Hjälpare · inbjuden: '+esc(l.invite_email):'Hjälpare · inte inbjuden';
       return '<div class="acc"><span class="accp">'+av(m,32)+'<span><b>'+esc(m.name)+'</b><span class="small" style="display:block">'+hs+'</span></span></span>'+(!C.v4?'':l&&l.user_id?'<button class="btn g" data-act="hdel" data-id="'+m.id+'">Ta bort åtkomst</button>':'<form data-form="hinv" data-id="'+m.id+'" class="addrow" style="margin:0"><input type="text" id="hinv-'+m.id+'" inputmode="email" autocomplete="off" placeholder="Gmail-adress" value="'+esc(l&&l.invite_email||'')+'" aria-label="E-post för '+esc(m.name)+'"><button class="btn" type="submit">Bjud in</button></form>')+'</div>';}
       const st=m.uid?(C.user&&m.uid===C.user.id?'Du':'Inloggad'):m.inv?'Inbjuden: '+esc(m.inv):'Inte inbjuden';
@@ -1286,7 +1294,23 @@ V.installningar=()=>{const tl=S.tiles.map((t,i)=>'<div class="tl"><label class="
   return '<div class="vh"><h1>Inställningar</h1>'+(S.pin?'<button class="btn" data-act="lock">Lås igen</button>':'')+'</div><nav class="snav" aria-label="Inställningar">'+Object.keys(SEC).map(k=>'<button data-act="stab" data-v="'+k+'" class="'+(k===cur?'on':'')+'"'+(k===cur?' aria-current="page"':'')+'>'+SEC[k][0]+'</button>').join('')+'</nav><div class="spane">'+SEC[cur][1]()+'</div>';};
 
 const LOGO='<svg viewBox="0 0 180 180" width="96" height="96" role="img" aria-label="Lagistik"><rect width="180" height="180" rx="40" fill="#EEE6DA"/><polyline points="40,150 40,90 90,40 140,90 140,150 40,150" fill="none" stroke="#7A4E31" stroke-width="7" stroke-linejoin="round"/><circle cx="90" cy="40" r="15" fill="#B8643E"/><circle cx="40" cy="90" r="15" fill="#557089"/><circle cx="140" cy="90" r="15" fill="#6E7A45"/><circle cx="40" cy="150" r="15" fill="#C2953A"/><circle cx="140" cy="150" r="15" fill="#8A6A4F"/></svg>';
-function gateLogin(){return '<div class="gwrap"><div class="gbox">'+LOGO+'<div class="gword">lagistik</div><div class="gdots"><i style="background:#557089"></i><i style="background:#B8643E"></i><i style="background:#6E7A45"></i><i style="background:#C2953A"></i></div><p class="gtag">Vardagen är en lagsport.</p><p class="mut gtxt">Familjens kalender, lämna och hämta, mat och inköpslistan – på ett ställe, för hela laget.</p><button class="btn p gbtn" data-act="login">Logga in med Google</button>'+(C.state==='err'?'<p class="small" style="color:var(--warn)">Något gick fel: '+esc(C.err||'')+'</p>':'')+'<button class="btn g gdemo" data-act="demo">Testa med exempeldata</button></div></div>';}
+function loginBox(){const m=ui.otpMail;
+  const g='<button class="btn gbtn lgg" data-act="login"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6C12.3 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.2-3.2-.4-4.7H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.3z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.7-4.1-13.6-9.8l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg><span>Fortsätt med Google</span></button><div class="lor"><span>eller med e-post</span></div>';
+  if(!m)return '<div class="lbox">'+g+'<form class="lform" data-form="otp1"><label class="sr" for="o-mail1">E-postadress</label><input type="email" id="o-mail1" placeholder="din@epost.se" autocomplete="email" autocapitalize="off" inputmode="email" enterkeyhint="send" required value="'+esc(ui.otpLast||'')+'"><button class="btn p" type="submit">Skicka kod</button></form><p class="small lhint">Du får en kod till din mejl. Fungerar med alla adresser, till exempel iCloud och Hotmail.</p></div>';
+  return '<div class="lbox"><p class="lsent">Vi har skickat en kod till <b>'+esc(m)+'</b>. Kolla även skräpposten.</p><form class="lform" data-form="otp2"><label class="sr" for="o-code">Kod från mejlet</label><input type="text" id="o-code" placeholder="Kod" inputmode="numeric" autocomplete="one-time-code" maxlength="10" enterkeyhint="go" required class="lcode"><button class="btn p" type="submit">Logga in</button></form><p class="small lhint"><button type="button" class="lnk" data-act="otpre">Skicka ny kod</button> · <button type="button" class="lnk" data-act="otpback">Byt e-post</button></p></div>';}
+async function otpSend(mail,btn){mail=(mail||'').trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){toast('Skriv en hel e-postadress',null);return;}
+  if(!C.sb){toast('Ingen anslutning just nu',null);return;}if(btn){btn.disabled=true;btn.textContent='Skickar …';}
+  const r=await C.sb.auth.signInWithOtp({email:mail,options:{shouldCreateUser:true}});
+  if(btn){btn.disabled=false;btn.textContent='Skicka kod';}
+  if(r.error){const m=String(r.error.message||'');toast(/rate|seconds|many/i.test(m)?'Vänta en stund och försök igen':'Kunde inte skicka koden: '+m,null);return;}
+  ui.otpMail=mail;ui.otpLast=mail;render();setTimeout(()=>{const c=$('#o-code');if(c)c.focus();},50);}
+async function otpVerify(code,btn){code=(code||'').replace(/\D/g,'');if(code.length<6){toast('Koden har minst 6 siffror',null);return;}
+  if(btn){btn.disabled=true;btn.textContent='Loggar in …';}
+  const r=await C.sb.auth.verifyOtp({email:ui.otpMail,token:code,type:'email'});
+  if(r.error||!r.data||!r.data.session){if(btn){btn.disabled=false;btn.textContent='Logga in';}toast('Koden stämmer inte eller är för gammal',null);return;}
+  try{localStorage.removeItem('lagistik-demo');}catch(e){}ui.demo=false;ui.otpMail=null;C.user=r.data.session.user;
+  try{await cloudAfterLogin();}catch(e){C.state='err';C.err=String(e&&e.message||e);render();}}
+function gateLogin(){return '<div class="gwrap"><div class="gbox">'+LOGO+'<div class="gword">lagistik</div><div class="gdots"><i style="background:#557089"></i><i style="background:#B8643E"></i><i style="background:#6E7A45"></i><i style="background:#C2953A"></i></div><p class="gtag">Vardagen är en lagsport.</p><p class="mut gtxt">Familjens kalender, lämna och hämta, mat och inköpslistan – på ett ställe, för hela laget.</p>'+loginBox()+(C.state==='err'?'<p class="small" style="color:var(--warn)">Något gick fel: '+esc(C.err||'')+'</p>':'')+'<button class="btn g gdemo" data-act="demo">Testa med exempeldata</button></div></div>';}
 function gateSplash(){return '<div class="gwrap"><div class="gbox">'+LOGO+'<div class="gword">lagistik</div><p class="mut">Ansluter …</p></div></div>';}
 V.start=()=>{const ad=adults();const me0=ad[0];const nm=(C.user&&C.user.user_metadata&&(C.user.user_metadata.full_name||C.user.user_metadata.name)||'').split(' ')[0]||(me0?me0.name:'');
   const ln=(C.user&&C.user.user_metadata&&(C.user.user_metadata.family_name||((C.user.user_metadata.full_name||'').split(' ').slice(1).join(' '))))||'';
@@ -1469,11 +1493,13 @@ const A={
   gpick:t=>{const b=t;b.disabled=true;b.textContent='Hämtar …';gcall('select',{calendar_id:t.dataset.id,calendar_name:t.dataset.n}).then(async d=>{ui.gpick=false;await gstatus();await cloudRefresh('google');render();toast('Kopplad! '+((d.stats&&d.stats.added)||0)+' händelser hämtades från Google',null);}).catch(e=>{toast('Fel: '+e.message,null);render();});},
   gnow:()=>{gsync(true).then(()=>{render();toast(C.g&&C.g.last_error?'Synken gav fel':'Synkat med Google',null);});},
   gdisc:()=>{if(!ui.gdiscArm){ui.gdiscArm=true;render();return;}ui.gdiscArm=false;gcall('disconnect').then(async()=>{await gstatus();await cloudRefresh('google');render();toast('Google Kalender är bortkopplad',null);}).catch(e=>toast(e.message,null));},
+  tologin:()=>{try{localStorage.removeItem('lagistik-demo');}catch(e){}ui.demo=false;render();},
+  otpre:()=>otpSend(ui.otpMail),otpback:()=>{ui.otpMail=null;render();},
   login:()=>{try{localStorage.removeItem('lagistik-demo');}catch(e){}ui.demo=false;cloudLogin();},
   demo:()=>{ui.demo=true;try{localStorage.setItem('lagistik-demo','1');}catch(e){}render();},
   refresh:()=>{cloudRefresh('knapp').then(()=>{render();toast('Hämtat',null);});},
   logout:()=>{cloudLogout();},
-  cloudbtn:()=>{if(C.state==='out')cloudLogin();else{S.setTab='konto';location.hash='installningar';render();}},
+  cloudbtn:()=>{{S.setTab='konto';location.hash='installningar';render();}},
   stab:t=>{S.setTab=t.dataset.v;ui.resetArm=false;go();toTop(false);const n=$('.snav .on');if(n&&n.scrollIntoView)n.scrollIntoView({block:'nearest',inline:'center'});},
   wxgeo:()=>{if(!navigator.geolocation){toast('Enheten kan inte dela sin plats',null);return;}toast('Hämtar plats …',null);navigator.geolocation.getCurrentPosition(p=>{S.wx={name:'Hemma',lat:Math.round(p.coords.latitude*100)/100,lon:Math.round(p.coords.longitude*100)/100};go();wxLoad(true);toast('Vädret gäller nu din plats',null);},()=>toast('Kunde inte hämta platsen. Tillåt plats för sidan och försök igen.',null),{timeout:15000,maximumAge:600000});},
   hdel:t=>helperInvite(t.dataset.id,''),hrefresh:()=>{helperLoad().then(()=>render());},
@@ -1553,6 +1579,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.form;
   if(f==='catadd'){const v=$('#catadd').value.trim();if(v&&S.cats.indexOf(v)<0){const oi=S.cats.indexOf('Övrigt');S.cats.splice(oi<0?S.cats.length:oi,0,v.charAt(0).toUpperCase()+v.slice(1));go();}return;}
   if(f==='item'){const x=S.shop.filter(y=>y.id===ui.item)[0];if(x){const nm=$('#i-n').value.trim();if(nm)x.name=nm.charAt(0).toUpperCase()+nm.slice(1);x.qty=$('#i-q').value.trim();x.note=$('#i-o').value.trim();const c=$('#i-c').value;if(c!==x.cat){S.learn=S.learn||{};S.learn[normName(x.name)]=c;}x.cat=c;}$('#modal').classList.remove('on');go();return;}
+  if(f==='otp1'){otpSend($('#o-mail1').value,e.target.querySelector('button[type=submit]'));return;}
+  if(f==='otp2'){otpVerify($('#o-code').value,e.target.querySelector('button[type=submit]'));return;}
   if(f==='shop'){const inp=e.target.querySelector('input');const r=addItem(inp.value);const id=inp.id;go();shopToast(r);const n=document.getElementById(id);if(n)n.focus();}
   if(f==='onb'){const nm=$('#o-name').value.trim();const hn=$('#o-hh').value.trim();if(!nm||!hn)return;const pid=$('#o-p')?$('#o-p').value:null;const pm=$('#o-mail')?$('#o-mail').value.trim():'';const b=e.target.querySelector('button[type=submit]');b.disabled=true;b.textContent='Skapar…';
     cloudCreateFamily(hn,nm,pid,pm).then(()=>{location.hash='hem';toast('Familjen är skapad',null);}).catch(err=>{b.disabled=false;b.textContent='Skapa vår familj';toast('Något gick fel: '+(err&&err.message||err),null);});return;}

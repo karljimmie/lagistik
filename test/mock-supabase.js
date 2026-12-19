@@ -2,7 +2,7 @@
 window.supabase={createClient:function(){
  var DBK='mockdb';function db(){return JSON.parse(localStorage.getItem(DBK)||'{}');}function wdb(d){localStorage.setItem(DBK,JSON.stringify(d));}
  var users={jimmie:{id:'00000000-0000-4000-8000-000000000001',email:'jimmie@x.se',user_metadata:{full_name:'Jimmie Johansson'}},johanna:{id:'00000000-0000-4000-8000-000000000002',email:'johanna@x.se',user_metadata:{full_name:'Johanna S'}},farmor:{id:'00000000-0000-4000-8000-000000000003',email:'farmor@x.se',user_metadata:{full_name:'Birgitta Johansson'}}};
- function sess(){var u=sessionStorage.getItem('mockuser');return u?{user:users[u]}:null;}
+ function sess(){var u=sessionStorage.getItem('mockuser');if(u==='ny'&&!users.ny)users.ny={id:'00000000-0000-4000-8000-000000000009',email:sessionStorage.getItem('mockny'),user_metadata:{}};return u?{user:users[u]}:null;}
  var bc=new BroadcastChannel('mockrt');var L=[];
  bc.onmessage=function(e){var ev=e.data;L.forEach(function(l){if(l.table!==ev.table||l.event!==ev.type)return;if(l.filter){var p=l.filter.split('=eq.');var rec=ev.new||ev.old;if(String(rec[p[0]])!==p[1])return;}l.cb({new:ev.new,old:ev.old});});};
  function notify(ev){bc.postMessage(JSON.parse(JSON.stringify(ev)));}
@@ -40,6 +40,9 @@ window.supabase={createClient:function(){
    res({data:{ok:true},error:null});},5);});}},
   auth:{getSession:function(){return Promise.resolve({data:{session:sess()}});},
    signInWithOAuth:function(){sessionStorage.setItem('mockuser',window.__mockLoginAs||'jimmie');setTimeout(function(){location.reload();},10);return Promise.resolve({error:null});},
+   signInWithOtp:function(o){window.__otpSent=(window.__otpSent||[]).concat([o.email]);return Promise.resolve({data:{},error:null});},
+   verifyOtp:function(o){if(o.token!=='123456')return Promise.resolve({data:{session:null},error:{message:'Token has expired or is invalid'}});var k=null;for(var n in users)if(users[n].email===o.email)k=n;
+     if(!k){k='ny';users.ny={id:'00000000-0000-4000-8000-000000000009',email:o.email,user_metadata:{}};sessionStorage.setItem('mockny',o.email);}sessionStorage.setItem('mockuser',k);return Promise.resolve({data:{session:sess()},error:null});},
    signOut:function(){sessionStorage.removeItem('mockuser');return Promise.resolve({});},onAuthStateChange:function(){}},
   channel:function(){var ch={on:function(type,f,cb){if(!window.__mockNoRealtime)L.push({table:f.table,event:f.event,filter:f.filter,cb:cb});return ch;},subscribe:function(cb){setTimeout(function(){cb&&cb(window.__mockNoRealtime?'CHANNEL_ERROR':'SUBSCRIBED');},20);return ch;}};return ch;},
   removeChannel:function(){}};
