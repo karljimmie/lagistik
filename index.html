@@ -444,6 +444,13 @@ body.typing #view{padding-bottom:60vh}}
 .orow .omut{padding:0 4px;color:var(--mut)}.ox{padding:0;width:44px;min-width:44px}.ox svg{width:16px;height:16px}
 .oadd{display:flex;gap:8px;margin:2px 0 4px}
 @media (max-width:560px){.orow{grid-template-columns:minmax(0,1fr) auto auto}.orow>input[type=email],.orow>.omut{grid-column:1/3;grid-row:2}.orow>.ox{grid-row:1;grid-column:3}.orow{padding-bottom:8px;border-bottom:1px solid var(--line)}}
+.adtog{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 12px;font-weight:600;cursor:pointer;position:relative}
+.adtog input{position:absolute;opacity:0;width:1px;height:1px}
+.adtog i{width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.adtog i::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.adtog input:checked+i{background:var(--acc)}.adtog input:checked+i::after{transform:translateX(20px)}
+.adtog input:focus-visible+i{outline:2px solid var(--acc);outline-offset:2px}
+#f-times[hidden]{display:none}
 #upd{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translate(-50%,-160%);z-index:70;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.12);border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;font-size:15px;transition:transform .3s;max-width:calc(100vw - 24px)}
 #upd.on{transform:translate(-50%,0)}
 #upd span{flex:1;min-width:0;line-height:1.3}#upd .btn{flex:none;white-space:nowrap}
@@ -936,7 +943,7 @@ function avisCard(card){const intro=C.state==='helper'?'Påminnelse innan du ska
 
 
 // ---------- Automatisk uppdatering ----------
-const APPV='9.7';
+const APPV='9.8';
 const U={last:Date.now(),seen:null,t:0};
 ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{U.last=Date.now();},{passive:true}));
 function updIdle(){const a=document.activeElement;return Date.now()-U.last>60000&&!($('#modal')&&$('#modal').classList.contains('on'))&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName));}
@@ -1494,14 +1501,14 @@ function render(){let v=(location.hash||'#hem').slice(1);if(v==='vecka'||v==='ma
 const pickOpen=()=>{const a=document.activeElement;return !!(a&&a.tagName==='INPUT'&&(a.type==='time'||a.type==='date')&&$('#view').contains(a));};
 const go=()=>{save();if(pickOpen()){C.pending=true;}else render();pushTouch();};
 
-function openEv(id,date,time){const e=id?S.events.filter(x=>x.id===id)[0]:null;ui.edit=e?e.id:null;
+function openEv(id,date,time){const e=id?S.events.filter(x=>x.id===id)[0]:null;const tm1=e?(e.time||''):(time||''),et1=e?(e.et||''):(time?plus1h(time):'');const ad0=!tm1;ui.edit=e?e.id:null;
   ui.pick=e?e.who.slice():(adults()[0]?[adults()[0].id]:[]);const ro=e&&e.src;const dis=ro?' disabled':'';
   $('#sheet').innerHTML='<h3>'+(e?(ro?esc(e.title):'Ändra händelse'):'Ny händelse')+'</h3>'+(ro?'<div class="ro">Från '+esc(e.src)+'. Själva händelsen ändras där den kommer ifrån, men lämna och hämta kan du sätta här.</div>':'')+
-  '<form data-form="ev"><div class="fld"><label for="f-t">Vad</label><input type="text" id="f-t" required value="'+esc(e?e.title:'')+'" placeholder="T.ex. Simskola"'+dis+'></div><div class="fld"><label for="f-d">Datum</label><input type="date" id="f-d" value="'+(e?e.date:(date||ds(new Date())))+'"'+dis+'></div><div class="two tt2"><div class="fld"><label for="f-tm">Från</label><input type="time" id="f-tm" value="'+(e?e.time:(time||''))+'"'+dis+'></div><div class="fld"><label for="f-et">Till</label><input type="time" id="f-et" value="'+(e?(e.et||''):(time?plus1h(time):''))+'"'+dis+'></div></div><p class="small" style="margin:-4px 0 10px">Lämna tiderna tomma för en heldagshändelse.</p>'+
+  '<form data-form="ev"><div class="fld"><label for="f-t">Vad</label><input type="text" id="f-t" required value="'+esc(e?e.title:'')+'" placeholder="T.ex. Simskola"'+dis+'></div><div class="fld"><label for="f-d">Datum</label><input type="date" id="f-d" value="'+(e?e.date:(date||ds(new Date())))+'"'+dis+'></div><label class="adtog"><span>Heldag</span><input type="checkbox" id="f-ad" role="switch"'+(ad0?' checked':'')+dis+'><i aria-hidden="true"></i></label><div class="two tt2" id="f-times"'+(ad0?' hidden':'')+'><div class="fld"><label for="f-tm">Från</label><input type="time" id="f-tm"'+dis+'></div><div class="fld"><label for="f-et">Till</label><input type="time" id="f-et"'+dis+'></div></div>'+
   '<div class="fld"><span class="lb">Vem</span><div class="pick" id="pick">'+pickHtml(ro)+'</div></div><div class="fld"><label for="f-r">Upprepa</label><select id="f-r"'+(e&&e.rid?' disabled':dis)+'><option value="n">Upprepas inte</option><option value="w">Varje vecka</option><option value="2w">Varannan vecka</option></select>'+(e&&e.rid?'<span class="small">Ingår i en serie i Google Kalender. Ändringar här gäller bara det här tillfället.</span>':'')+'</div>'+
   '<div class="lhbox"><div class="lb">Lämna och hämta</div><div class="two"><div class="fld"><label for="f-l">Skjutsar dit</label><select id="f-l">'+personOpts(e&&e.l!==undefined?e.l:'-')+'</select></div><div class="fld"><label for="f-h">Hämtar</label><select id="f-h">'+personOpts(e&&e.h!==undefined?e.h:'-')+'</select></div></div><div class="fld" style="max-width:50%"><label for="f-ht">Hämtas kl.</label><input type="time" id="f-ht" value="'+esc(e&&e.ht||'')+'"></div></div>'+
   '<div class="acts">'+(e&&!ro?'<button type="button" class="btn g del" data-act="evdel">Ta bort</button>':'')+'<button type="button" class="btn" data-act="mclose">Avbryt</button><button type="submit" class="btn p">Spara</button></div></form>';
-  $('#f-r').value=e?e.rep:'n';$('#modal').classList.add('on');if(!e)setTimeout(()=>{const t=$('#f-t');if(t)t.focus();},50);}
+  $('#f-r').value=e?e.rep:'n';{const a=$('#f-tm'),b=$('#f-et');if(a){a.value=tm1;a.dataset.prev=tm1;}if(b)b.value=et1;}$('#modal').classList.add('on');if(!e)setTimeout(()=>{const t=$('#f-t');if(t)t.focus();},50);}
 function pickHtml(ro){return fam().map(m=>'<button type="button" class="pk'+(ui.pick.indexOf(m.id)>-1?' on':'')+'" data-act="pk" data-id="'+m.id+'"'+(ro?' disabled':'')+'>'+av(m,34)+esc(m.name)+'</button>').join('');}
 function toast(msg,undo){ui.undo=undo;$('#tmsg').textContent=msg;$('#toast button').style.display=undo?'':'none';$('#toast').classList.add('on');clearTimeout(ui.tt);ui.tt=setTimeout(()=>$('#toast').classList.remove('on'),5000);}
 
@@ -1617,7 +1624,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.datas
   if(f==='cal'){const nm=$('#c-name').value.trim();const src=$('#c-src').value;S.cals.push({id:uid(),src:src,name:nm||src,url:$('#c-url').value.trim(),who:[]});go();}
   if(f==='ev'&&ui.edit){const ev0=S.events.filter(x=>x.id===ui.edit)[0];if(ev0&&ev0.src){ev0.l=$('#f-l').value;ev0.h=$('#f-h').value;ev0.ht=$('#f-ht').value;$('#modal').classList.remove('on');go();return;}}
   if(f==='job'){const k=ui.job;const o={off:$('#j-off').checked,l:$('#j-l').value,lt:$('#j-lt').value,h:$('#j-h').value,ht:$('#j-ht').value};const nt=$('#j-note')?$('#j-note').value.trim():'';if(nt)o.note=nt;S.ovr[k]=o;$('#modal').classList.remove('on');go();return;}
-  if(f==='ev'){const title=$('#f-t').value.trim();if(!title)return;const tm0=$('#f-tm').value,et0=tm0?$('#f-et').value:'';if(et0&&et0<=tm0){toast('Sluttiden behöver vara efter starttiden',null);return;}
+  if(f==='ev'){const title=$('#f-t').value.trim();if(!title)return;const adv=$('#f-ad')&&$('#f-ad').checked;const tm0=adv?'':$('#f-tm').value,et0=tm0?$('#f-et').value:'';if(et0&&et0<=tm0){toast('Sluttiden behöver vara efter starttiden',null);return;}
     const data={title:title,date:$('#f-d').value||ds(new Date()),time:tm0,et:et0,rep:$('#f-r').disabled?'n':$('#f-r').value,who:ui.pick.slice(),l:$('#f-l').value,h:$('#f-h').value,ht:$('#f-ht').value};
     if(ui.edit){const ev=S.events.filter(x=>x.id===ui.edit)[0];Object.keys(data).forEach(k=>{ev[k]=data[k];});}else{data.id=uid();data.src='';S.events.push(data);}
     $('#modal').classList.remove('on');go();}});
@@ -1626,6 +1633,8 @@ function etAuto(t){const et=$('#f-et');if(!et)return;if(!t.value){et.value='';t.
   if(!et.value||prev!==t.value){const e2=Math.min(23*60+59,mn(t.value)+dur);et.value=pad(Math.floor(e2/60))+':'+pad(e2%60);}t.dataset.prev=t.value;}
 function plus1h(v){const q=v.split(':').map(Number);return q[0]>=23?'23:59':pad(q[0]+1)+':'+pad(q[1]||0);}
 ['input','change','blur'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(t&&t.id==='f-tm')etAuto(t);},true));
+document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='f-ad')return;const w=$('#f-times');if(w)w.hidden=t.checked;
+  if(!t.checked){const a=$('#f-tm');if(a&&!a.value){const n=new Date();const h=Math.min(22,n.getHours()+1);a.value=pad(h)+':00';a.dataset.prev='';etAuto(a);}}});
 document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='sadd'&&$('#sgbox')){const v=t.value.trim();if(!v)$('#sgbox').innerHTML=shopSg();else{const p=parseItem(v);const sg=suggest(p.name||v);$('#sgbox').innerHTML=sg.length?'<div class="sgs">'+sg.map(n=>'<button type="button" data-act="sgpick" data-n="'+esc(n)+'">'+esc(n)+'</button>').join('')+'</div>':'<div class="sgs"><span class="sgl">Hamnar under '+esc(guess(p.name||v))+(p.qty?' · '+esc(p.qty):'')+'</span></div>';}}});
 document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('.sgs button,.shopbar .btn,.smsg button'))e.preventDefault();});
