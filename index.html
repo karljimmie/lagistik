@@ -943,7 +943,7 @@ function avisCard(card){const intro=C.state==='helper'?'Påminnelse innan du ska
 
 
 // ---------- Automatisk uppdatering ----------
-const APPV='9.8';
+const APPV='9.9';
 const U={last:Date.now(),seen:null,t:0};
 ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{U.last=Date.now();},{passive:true}));
 function updIdle(){const a=document.activeElement;return Date.now()-U.last>60000&&!($('#modal')&&$('#modal').classList.contains('on'))&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName));}
@@ -999,7 +999,13 @@ function helperView(){const nm=(C.user&&C.user.user_metadata&&(C.user.user_metad
     '<div class="hfoot"><button class="btn g" data-act="hrefresh">Hämta nu</button><button class="btn g" data-act="logout">Logga ut</button></div></div>';}
 function helperTile(){return '<div class="card"><h2>Hjälpuppdrag<span class="n">'+H.tasks.length+' st</span></h2><div class="scrl">'+(H.tasks.length?helperList(8):'<div class="empty">Inga uppdrag just nu.</div>')+'</div></div>';}
 setInterval(()=>{if(C.state==='helper'&&!document.hidden)helperLoad().then(()=>render());else if(C.on&&C.v4&&H.helping.length&&!document.hidden)helperLoad().then(()=>softRender());},60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&C.state==='helper')helperLoad().then(()=>render());});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)helperClaim();});
+let hcT=0;async function helperClaim(force){if(!C.v4||!C.sb||(C.state!=='in'&&C.state!=='helper'))return;if(!force&&Date.now()-hcT<20000)return;hcT=Date.now();
+  try{const before=H.helping.map(x=>x.household_id);const r=await C.sb.rpc('claim_helper_invites');if(r.error)return;
+    await helperLoad();const nw=H.helping.filter(x=>before.indexOf(x.household_id)<0);
+    if(C.state==='in'){if(nw.length){await helperLinksLoad();helperFeed(true);hjalpTile();}}
+    if(nw.length)toast('Du är nu hjälpare hos '+nw.map(x=>x.family||'en familj').join(' och '),null);render();}catch(e){}}
+setInterval(()=>{if(!document.hidden)helperClaim(true);},5*60*1000);
 
 
 // ---------- Bara rutan som är öppen ska gå att scrolla ----------
