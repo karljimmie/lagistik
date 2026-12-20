@@ -24,6 +24,21 @@
 :root[data-theme=dark]{--bg:#18140F;--card:#221C16;--soft:#2B241C;--ink:#EFE6D8;--mut:#A99B89;--line:#3A3027;--acc:#D8A47A;--accInk:#22170F;--warn:#E0866E;color-scheme:dark}
 :root[data-app-theme=light]{--bg:#EEE6DA;--card:#FBF7F1;--soft:#F4ECE1;--ink:#2B231C;--mut:#786B5D;--line:#E0D4C3;--acc:#7A4E31;--accInk:#FBF7F1;--warn:#A4442F;color-scheme:light}
 :root[data-app-theme=dark]{--bg:#18140F;--card:#221C16;--soft:#2B241C;--ink:#EFE6D8;--mut:#A99B89;--line:#3A3027;--acc:#D8A47A;--accInk:#22170F;--warn:#E0866E;color-scheme:dark}
+:root[data-pal=lavendel]{--bg:#E2DDE7;--card:#F7F5F8;--soft:#EDEAF0;--ink:#17151C;--mut:#625A6A;--line:#CAC4D1;--acc:#45404F;--accInk:#F7F5F8;--warn:#A4442F;color-scheme:light}
+@media (prefers-color-scheme:dark){:root[data-pal=lavendel]:not([data-app-theme=light]){--bg:#17151C;--card:#211E28;--soft:#292531;--ink:#ECE9EF;--mut:#9C94A4;--line:#36313F;--acc:#AAA2B3;--accInk:#17151C;--warn:#E0866E;color-scheme:dark}}
+:root[data-pal=lavendel][data-app-theme=dark]{--bg:#17151C;--card:#211E28;--soft:#292531;--ink:#ECE9EF;--mut:#9C94A4;--line:#36313F;--acc:#AAA2B3;--accInk:#17151C;--warn:#E0866E;color-scheme:dark}
+:root[data-pal=mocka]{--bg:#E8D8CE;--card:#F9F4F1;--soft:#F1E7E1;--ink:#211B1A;--mut:#805D54;--line:#D8C0B6;--acc:#60433D;--accInk:#F9F4F1;--warn:#A4442F;color-scheme:light}
+@media (prefers-color-scheme:dark){:root[data-pal=mocka]:not([data-app-theme=light]){--bg:#211B1A;--card:#2E2322;--soft:#382A28;--ink:#F0E6DF;--mut:#B59387;--line:#4A3531;--acc:#C1A094;--accInk:#211B1A;--warn:#E0866E;color-scheme:dark}}
+:root[data-pal=mocka][data-app-theme=dark]{--bg:#211B1A;--card:#2E2322;--soft:#382A28;--ink:#F0E6DF;--mut:#B59387;--line:#4A3531;--acc:#C1A094;--accInk:#211B1A;--warn:#E0866E;color-scheme:dark}
+:root[data-pal=skog]{--bg:#F1EBDD;--card:#FBF9F5;--soft:#F6F3EA;--ink:#17251F;--mut:#6D7258;--line:#E6DDC1;--acc:#54664F;--accInk:#FBF9F5;--warn:#A4442F;color-scheme:light}
+@media (prefers-color-scheme:dark){:root[data-pal=skog]:not([data-app-theme=light]){--bg:#17251F;--card:#273A2E;--soft:#344B3A;--ink:#F6F2E9;--mut:#CABF92;--line:#4A5D48;--acc:#D6C99A;--accInk:#17251F;--warn:#E0866E;color-scheme:dark}}
+:root[data-pal=skog][data-app-theme=dark]{--bg:#17251F;--card:#273A2E;--soft:#344B3A;--ink:#F6F2E9;--mut:#CABF92;--line:#4A5D48;--acc:#D6C99A;--accInk:#17251F;--warn:#E0866E;color-scheme:dark}
+:root[data-pal=midnatt]{--bg:#DCE3EF;--card:#F5F7FB;--soft:#E9EEF5;--ink:#111522;--mut:#475875;--line:#BFCBDD;--acc:#303D59;--accInk:#F5F7FB;--warn:#A4442F;color-scheme:light}
+@media (prefers-color-scheme:dark){:root[data-pal=midnatt]:not([data-app-theme=light]){--bg:#111522;--card:#181E30;--soft:#1E263B;--ink:#E8EDF5;--mut:#8798B4;--line:#263048;--acc:#98A9C4;--accInk:#111522;--warn:#E0866E;color-scheme:dark}}
+:root[data-pal=midnatt][data-app-theme=dark]{--bg:#111522;--card:#181E30;--soft:#1E263B;--ink:#E8EDF5;--mut:#8798B4;--line:#263048;--acc:#98A9C4;--accInk:#111522;--warn:#E0866E;color-scheme:dark}
+:root[data-pal=vinrod]{--bg:#F1DDE0;--card:#FBF5F6;--soft:#F6EAEC;--ink:#1D1015;--mut:#934055;--line:#E4BBC1;--acc:#702B40;--accInk:#FBF5F6;--warn:#A4442F;color-scheme:light}
+@media (prefers-color-scheme:dark){:root[data-pal=vinrod]:not([data-app-theme=light]){--bg:#1D1015;--card:#311620;--soft:#421B29;--ink:#F6E9EB;--mut:#C77B89;--line:#572233;--acc:#D28B96;--accInk:#1D1015;--warn:#E0866E;color-scheme:dark}}
+:root[data-pal=vinrod][data-app-theme=dark]{--bg:#1D1015;--card:#311620;--soft:#421B29;--ink:#F6E9EB;--mut:#C77B89;--line:#572233;--acc:#D28B96;--accInk:#1D1015;--warn:#E0866E;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
@@ -424,7 +439,7 @@ body.typing #view{padding-bottom:60vh}}
 .ghr span{position:absolute;left:4px;top:-8px;font-size:11px;color:var(--mut);background:var(--bg);padding-right:3px;font-variant-numeric:tabular-nums}
 .gcols{position:absolute;top:0;bottom:0;left:34px;right:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .gc{position:relative;border-left:1px solid var(--line);cursor:pointer}
-.gc.today{background:rgba(122,78,49,.05)}
+.gc.today{background:color-mix(in srgb,var(--acc) 7%,transparent)}
 .gb{position:absolute;border:1px solid;border-left-width:3px;border-radius:6px;padding:2px 3px;overflow:hidden;text-align:left;display:flex;flex-direction:column;font-family:inherit;color:var(--ink);z-index:2;cursor:pointer}
 .gbt{font-size:11px;font-weight:600;line-height:1.2;overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto}
 .gbm{font-size:10px;color:var(--mut);line-height:1.2;margin-top:1px}
@@ -451,6 +466,14 @@ body.typing #view{padding-bottom:60vh}}
 .adtog input:checked+i{background:var(--acc)}.adtog input:checked+i::after{transform:translateX(20px)}
 .adtog input:focus-visible+i{outline:2px solid var(--acc);outline-offset:2px}
 #f-times[hidden]{display:none}
+.pals{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.palb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 8px 10px;border:2px solid var(--line);border-radius:16px;background:var(--card);text-align:left;font:inherit;color:var(--ink)}
+.palb.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.pprev{display:flex;width:100%;height:64px;border-radius:10px;overflow:hidden;margin-bottom:6px;box-shadow:0 0 0 1px var(--line)}
+.ph{flex:1;display:flex;align-items:stretch;padding:8px;height:100%;box-sizing:border-box}
+.ph i{width:100%;height:100%;border-radius:7px;display:flex;flex-direction:column;justify-content:space-between;padding:6px}
+.ph b{display:block;width:70%;height:9px;border-radius:5px}.ph em{display:block;width:45%;height:5px;border-radius:3px;opacity:.75}
+.pn{font-weight:700}.pd{font-size:13px;color:var(--mut)}
 #upd{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translate(-50%,-160%);z-index:70;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.12);border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;font-size:15px;transition:transform .3s;max-width:calc(100vw - 24px)}
 #upd.on{transform:translate(-50%,0)}
 #upd span{flex:1;min-width:0;line-height:1.3}#upd .btn{flex:none;white-space:nowrap}
@@ -943,7 +966,7 @@ function avisCard(card){const intro=C.state==='helper'?'Påminnelse innan du ska
 
 
 // ---------- Automatisk uppdatering ----------
-const APPV='9.9';
+const APPV='10.0';
 const U={last:Date.now(),seen:null,t:0};
 ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{U.last=Date.now();},{passive:true}));
 function updIdle(){const a=document.activeElement;return Date.now()-U.last>60000&&!($('#modal')&&$('#modal').classList.contains('on'))&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName));}
@@ -1305,7 +1328,8 @@ V.installningar=()=>{const tl=S.tiles.map((t,i)=>'<div class="tl"><label class="
     kal:['Kalendrar',()=>gcard()+card('Helgdagar och högtider','Röda dagar, aftnar och högtider som Lucia, Mors dag och Första advent visas i kalendern och på hemvyn. Gäller hela familjen.','<label class="ck"><input type="checkbox" data-ch="hol"'+(S.hol!==false?' checked':'')+'>Visa helgdagar och högtider</label><label class="ck"><input type="checkbox" data-ch="holoff"'+(S.holOff!==false?' checked':'')+(S.hol===false?' disabled':'')+'>Ingen lämning och hämtning på röda dagar, julafton, midsommarafton och nyårsafton</label><p class="small">Vill ni ändå lämna en sådan dag, öppna dagen med Ändra och bocka ur Ingen lämning.</p>')+card('Andra kalendrar (skola, förening)','Klistra in kalenderlänken (iCal) från skolan, föreningen eller din egen kalender. Händelserna visas med källa och kan bara läsas.',cl+'<form data-form="cal" class="calf"><div class="two"><div class="fld"><label for="c-src">Källa</label><select id="c-src">'+SOURCES.map(s=>'<option>'+s+'</option>').join('')+'</select></div><div class="fld"><label for="c-name">Namn</label><input type="text" id="c-name" placeholder="T.ex. Förskolan"></div></div><div class="fld"><label for="c-url">Kalenderlänk</label><input type="text" id="c-url" placeholder="https://… eller webcal://…"></div><button class="btn p" type="submit">Lägg till kalender</button><p class="small">I prototypen sparas bara kopplingen. Hämtningen byggs i etapp 1.</p></form>')],
     butik:['Butiken',()=>card('Butikens ordning','Sortera avdelningarna i den ordning du går i butiken. Inköpslistan följer den här ordningen.',S.cats.map((c,i)=>'<div class="ord"><span>'+esc(c)+'</span><button data-act="cat" data-i="'+i+'" data-d="-1" aria-label="Flytta upp">↑</button><button data-act="cat" data-i="'+i+'" data-d="1" aria-label="Flytta ner">↓</button>'+(c==='Övrigt'?'<span style="width:44px"></span>':'<button data-act="catdel" data-i="'+i+'" aria-label="Ta bort '+esc(c)+'">×</button>')+'</div>').join('')+'<form class="addrow" data-form="catadd" style="margin-top:12px"><input type="text" id="catadd" placeholder="Ny avdelning, t.ex. Apotek" autocomplete="off" aria-label="Ny avdelning"><button class="btn" type="submit">Lägg till</button></form>')+card('Appen har lärt sig','Varor som ni har flyttat till en annan avdelning hamnar där direkt nästa gång.',Object.keys(S.learn||{}).length?'<div class="lrn">'+Object.keys(S.learn).sort().map(k=>'<span>'+esc(k)+' → '+esc(S.learn[k])+'<button data-act="lrndel" data-k="'+esc(k)+'" aria-label="Glöm">×</button></span>').join('')+'</div>':'<p class="small">Inget ännu. Tryck på en vara i listan och byt avdelning, så kommer appen ihåg det.</p>')],
     avis:['Aviseringar',()=>{pushPrep();return avisCard(card);}],
-    utse:['Utseende',()=>card('Utseende','Automatiskt följer enhetens ljusa och mörka läge.','<div class="seg">'+[['auto','Automatiskt'],['light','Ljust'],['dark','Mörkt']].map(o=>'<button data-act="theme" data-v="'+o[0]+'" class="'+(S.theme===o[0]?'on':'')+'">'+o[1]+'</button>').join('')+'</div>')+card('Menyn','Gäller iPad och dator på den här enheten.','<label class="ck"><input type="checkbox" data-ch="railpin"'+(S.railPin?' checked':'')+'>Visa menyn hela tiden i stället för att gömma den</label>')],
+    utse:['Utseende',()=>card('Utseende','Automatiskt följer enhetens ljusa och mörka läge.','<div class="seg">'+[['auto','Automatiskt'],['light','Ljust'],['dark','Mörkt']].map(o=>'<button data-act="theme" data-v="'+o[0]+'" class="'+(S.theme===o[0]?'on':'')+'">'+o[1]+'</button>').join('')+'</div>')+card('Färgtema','Gäller den här enheten. Alla färgteman finns i både ljust och mörkt läge.','<div class="pals">'+PALS.map(x=>{const c=PALC[x[0]];const half=(m,k)=>'<span class="ph" style="background:'+c[k][0]+'"><i style="background:'+c[k][1]+'"><b style="background:'+c[k][2]+'"></b><em style="background:'+c[k][3]+'"></em></i></span>';
+    return '<button class="palb'+((S.pal||'jord')===x[0]?' on':'')+'" data-act="pal" data-v="'+x[0]+'" aria-pressed="'+((S.pal||'jord')===x[0])+'"><span class="pprev">'+half(0,'L')+half(0,'D')+'</span><span class="pn">'+x[1]+'</span><span class="pd">'+x[2]+'</span></button>';}).join('')+'</div>')+card('Menyn','Gäller iPad och dator på den här enheten.','<label class="ck"><input type="checkbox" data-ch="railpin"'+(S.railPin?' checked':'')+'>Visa menyn hela tiden i stället för att gömma den</label>')],
     pin:['PIN-lås',()=>card('PIN-lås','',(S.pin?'<p class="mut" style="margin-top:0">PIN är på. Familj och Inställningar kräver kod. Inköp, kalender och mat är alltid öppna.</p><button class="btn" data-act="pinoff">Stäng av PIN</button>':'<p class="mut" style="margin-top:0">Lås Familj och Inställningar så att barn och gäster inte ändrar av misstag.</p><form data-form="pin" class="addrow"><input type="text" id="pin-new" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="4 siffror" aria-label="Ny PIN-kod"><button class="btn p" type="submit">Slå på</button></form>'))],
     ipad:['iPad',()=>card('Sätt upp iPaden på väggen','','<ol class="tips"><li>Öppna appen i Safari och välj Dela → Lägg till på hemskärmen.</li><li>Inställningar → Skärm och ljusstyrka → Automatisk låsning: Aldrig.</li><li>Slå på Guidad åtkomst under Hjälpmedel för att låsa iPaden till appen.</li><li>Tryck Natt i toppen för klocka och mörk skärm på kvällen.</li></ol>')],
     om:['Om',()=>card('Om prototypen','','<p class="mut" style="margin-top:0">Händelser och väder är exempel. Allt sparas bara i den här webbläsaren och delas inte mellan enheter ännu.</p><button class="btn" data-act="reset">'+(ui.resetArm?'Tryck igen för att återställa':'Återställ exempeldata')+'</button>')]};
@@ -1503,7 +1527,10 @@ function render(){let v=(location.hash||'#hem').slice(1);if(v==='vecka'||v==='ma
   document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   const el=$('#view');el.className=(v==='hem'&&show==='hem'&&!(CLOUD&&ui.demo&&C.state!=='in'))?'fit':'';el.innerHTML=V[show]();document.body.classList.toggle('dash',show==='hem'&&el.classList.contains('fit')&&isWide());document.body.classList.toggle('railpin',!!S.railPin);const mb=$('.menub');if(mb&&!mb.innerHTML)mb.innerHTML=MENUB;header();dashAfter();gridAfter();
   const jc=$('#jcar');if(jc){jc.scrollLeft=(ui.jsi||0)*jc.clientWidth;jc.addEventListener('scroll',()=>{const i=Math.round(jc.scrollLeft/Math.max(1,jc.clientWidth));if(i!==ui.jsi){ui.jsi=i;document.querySelectorAll('.jdots button').forEach((b,k)=>b.classList.toggle('on',k===i));}},{passive:true});}
-  if(S.theme==='auto')document.documentElement.removeAttribute('data-app-theme');else document.documentElement.setAttribute('data-app-theme',S.theme);}
+  if(S.theme==='auto')document.documentElement.removeAttribute('data-app-theme');else document.documentElement.setAttribute('data-app-theme',S.theme);
+  const pk=PALC[S.pal]?S.pal:'jord';if(pk==='jord')document.documentElement.removeAttribute('data-pal');else document.documentElement.setAttribute('data-pal',pk);
+  const dk=S.theme==='dark'||(S.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',PALC[pk][dk?'D':'L'][0]);}
+const PALS=[["jord", "Jord", "Nuvarande"], ["lavendel", "Lavendel", "Elegant och modern"], ["mocka", "Mocka", "Varm och tidlös"], ["skog", "Skog", "Naturlig och lugn"], ["midnatt", "Midnatt", "Sval och stilren"], ["vinrod", "Vinröd", "Varm och djup"]];const PALC={"jord": {"L": ["#EEE6DA", "#FBF7F1", "#7A4E31", "#2B231C"], "D": ["#18140F", "#221C16", "#D8A47A", "#EFE6D8"]}, "lavendel": {"L": ["#E2DDE7", "#F7F5F8", "#45404F", "#17151C"], "D": ["#17151C", "#211E28", "#AAA2B3", "#ECE9EF"]}, "mocka": {"L": ["#E8D8CE", "#F9F4F1", "#60433D", "#211B1A"], "D": ["#211B1A", "#2E2322", "#C1A094", "#F0E6DF"]}, "skog": {"L": ["#F1EBDD", "#FBF9F5", "#54664F", "#17251F"], "D": ["#17251F", "#273A2E", "#D6C99A", "#F6F2E9"]}, "midnatt": {"L": ["#DCE3EF", "#F5F7FB", "#303D59", "#111522"], "D": ["#111522", "#181E30", "#98A9C4", "#E8EDF5"]}, "vinrod": {"L": ["#F1DDE0", "#FBF5F6", "#702B40", "#1D1015"], "D": ["#1D1015", "#311620", "#D28B96", "#F6E9EB"]}};
 const pickOpen=()=>{const a=document.activeElement;return !!(a&&a.tagName==='INPUT'&&(a.type==='time'||a.type==='date')&&$('#view').contains(a));};
 const go=()=>{save();if(pickOpen()){C.pending=true;}else render();pushTouch();};
 
@@ -1531,6 +1558,7 @@ const A={
   onbadd:t=>{ui.onb.rows.push({k:+t.dataset.k,n:'',m:''});render();const l=document.querySelectorAll('.orow input[data-onb=n]');if(l.length)l[l.length-1].focus();},
   onbrm:t=>{ui.onb.rows.splice(+t.dataset.i,1);render();},
   onbback:()=>{C.state='helper';render();},newfam:()=>{C.state='onboard';ui.onb=null;location.hash='hem';render();toTop(false);},
+  pal:t=>{S.pal=t.dataset.v;go();},
   tologin:()=>{try{localStorage.removeItem('lagistik-demo');}catch(e){}ui.demo=false;render();},
   otpre:()=>otpSend(ui.otpMail),otpback:()=>{ui.otpMail=null;render();},
   login:()=>{try{localStorage.removeItem('lagistik-demo');}catch(e){}ui.demo=false;cloudLogin();},
